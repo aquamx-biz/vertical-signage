@@ -58,6 +58,9 @@ export default defineType({
     defineField({ name: 'ownerPetPolicy', title: 'Owner allows pets', type: 'string', initialValue: 'unknown',
       options: { list: [{ title: 'Allowed', value: 'allowed' }, { title: 'Not allowed', value: 'notAllowed' }, { title: 'Unknown', value: 'unknown' }], layout: 'radio', direction: 'horizontal' } }),
     defineField({ name: 'ownerPetNote', title: 'Owner pet note', type: 'string', description: 'e.g. "cat only, extra deposit" + source' }),
+    // The /condo search asks "When" (move-in month): a unit shows when this date is on or before the end of that month. Empty = available now.
+    defineField({ name: 'availableFrom', title: 'Available from', type: 'date',
+      description: 'The date the unit can be moved into (rent) or handed over (sale). Leave empty when it is available now.' }),
     defineField({
       name: 'status', title: 'Status', type: 'string', initialValue: 'candidate',
       options: { list: ['candidate', 'verified', 'published', 'taken', 'expired'] },
