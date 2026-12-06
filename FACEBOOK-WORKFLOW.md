@@ -52,6 +52,7 @@ The task table also lives in Sakchai's artifact "แผนยุบงานต�
 - `unitProfile.fbPosts` (Studio title **Social media posts**) = OUR posts (output). Every post is logged right away with its link and `channel` → demandSource.
 - `unitProfile.sourcePosts` (**Source posts**) = posts by the owner/other agents (input), incl. the post we got the unit from (`isOrigin`). Post01 writes it when a unit is listed and **never posts a unit into a group listed in its sourcePosts**; units sourced from Marketplace are never put on Marketplace.
 - `demandSource` (Studio: Marketing Channel) = group registry. `joinedAs` values: `page`, `personal` (The-ake), `aquamxLive`. `postAs`: `page` / `personal`. Only `postingActive` groups are posted to, filtered by `accepts` and `scope`.
+- `projectSite.searchAliases` (**Search aliases**) = words people actually type for a project (TH/EN, short forms, misspellings). Supply search runs a Facebook search per alias instead of scrolling every group (trial agreed 6 Dec 2026); edit aliases in Studio, not in task prompts.
 - `lead` = every seeker / owner contact. Replies are logged in `lead.aiReplies[]` with `finalText`, `channel`, `sentAs` and a `screenshot` of the sent message. No `party` until a real conversation.
 
 ## 4. Where the code is
