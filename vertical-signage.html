@@ -3230,6 +3230,16 @@ function adaptPlaylistToSlots(pl) {
             if (adModes.rent) ctas.push({ kind: 'primary', label: uiLang === 'th' ? 'ห้องเช่า' : 'Rent units', icon: '→', ctaType: adModes.rent.ctaType || 'order', url: '', _mode: 'rent' });
             if (adModes.sale) ctas.push({ kind: adModes.rent ? 'secondary' : 'primary', label: uiLang === 'th' ? 'ห้องขาย' : 'Sale units', icon: '→', ctaType: adModes.sale.ctaType || 'order', url: '', _mode: 'sale' });
         }
+        // Room cards (/board-cards/rooms/, baked by build.mjs): ONE slide rotating every
+        // room that has photos, rent and sale cards mixed. The dock carries ONE button —
+        // it opens the room that is on screen when pressed (asked of the page, like a
+        // card tap), so the popup always matches the card the viewer is looking at.
+        const roomCards = !!(adModes && item.roomCards);
+        if (roomCards) {
+            ctas.length = 0;
+            const m0 = adModes.rent || adModes.sale;
+            ctas.push({ kind: 'primary', label: uiLang === 'th' ? 'ดูรูปเพิ่ม' : 'See more photos', icon: '→', ctaType: m0.ctaType || 'order', url: '', _roomCards: true });
+        }
         slots.push({
             kind: 'commercial',
             mediaId: item.mediaId || '',   // usage counters key on this — see the projection comment
@@ -6284,6 +6294,23 @@ stage.addEventListener('click', async e => {
     }, 150);
 });
 
+/* Room-cards "See more photos" → ask the page which card is on screen (any point
+   answers: the whole page is one card) and open that room's photos + details.
+   No answer (old page, slow box) → the first mode's room list, never nothing. */
+async function openRoomOnScreen(s, fr, cta) {
+    const hit = await askBoard(fr, fr.offsetWidth / 2, fr.offsetHeight / 2);
+    if (detailOverlay.classList.contains('open') || roomOverlay.classList.contains('open')) return;
+    const mode = hit && (hit.mode === 'rent' || hit.mode === 'sale') && s._adModes && s._adModes[hit.mode]
+        ? hit.mode : (s._adModes && s._adModes.rent ? 'rent' : 'sale');
+    const sm = adModeSlot(s, mode);
+    if (hit && hit.ref) {
+        uUnitPick(mode + '-' + hit.ref);
+        boardHold(fr, true); _heldBoardFrame = fr;
+        if (openRoom(sm._orderItems, hit.ref, 'board', sm, cta)) return;
+    }
+    openDetail(Object.assign(slideDetailCtx(sm, cta), hit && hit.ref ? { preselect: hit.ref } : {}));
+}
+
 /* Listing-ad slide → the slot as that mode's board offer would have built it
    (room list, category, offer slug, title). Everything else — provider, contact,
    handoff — is shared, so the copy is shallow. Not an ad slide / unknown mode → s. */
@@ -6363,6 +6390,11 @@ stage.addEventListener('click', e => {
     // a "...more" tap is not a CTA choice — treat it as the slot's primary offer
     const tappedKind = btn.classList.contains('cta-secondary') ? 'secondary' : 'primary';
     const tappedCta = (s.ctas || []).find(c => c.kind === tappedKind) || (s.ctas || [])[0] || null;
+    // room cards: "See more photos" opens the room on screen right now
+    if (tappedCta && tappedCta._roomCards) {
+        const fr = slotEl && slotEl.querySelector('iframe.slot-web');
+        if (fr) { openRoomOnScreen(s, fr, tappedCta); return; }
+    }
     // listing ad: each dock button fronts its own offer (rent / sale)
     openDetail(slideDetailCtx(tappedCta && tappedCta._mode ? adModeSlot(s, tappedCta._mode) : s, tappedCta));
 });

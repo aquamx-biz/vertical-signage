@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rooms</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Prompt:wght@600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  Room cards — baked by build.mjs to /board-cards/rooms/ (window.__BOARD__).
+  ONE format for the kiosk AND the IG story: sizes/styles 1:1 from the 1080x1920
+  story; only positions differ so nothing sits under the player's menu button
+  (top-left) or CTA dock (bottom-left). Decided with the owner 2026-12-08.
+  One card at a time, crossfading every PER_ROOM_MS. Kiosk GPU rules (CLAUDE.md):
+  two card layers only, the leaving one ends at opacity 0 AND visibility hidden,
+  no filter / backdrop-filter / will-change.
+  ?story=1 → the 1080x1920 IG-story render of one card (?room=N picks which).
+-->
+<style>
+  :root{--u:calc(100vw/1080);--navy:#0E3361;--bronze-txt:#D9935F}
+  html,body{margin:0;height:100%;background:var(--navy);overflow:hidden}
+  body{font-family:'IBM Plex Sans','IBM Plex Sans Thai',sans-serif;color:#fff}
+  .card{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s linear .9s}
+  .card.on{opacity:1;visibility:visible;transition:opacity .9s ease,visibility 0s}
+  .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .shade{position:absolute;left:0;right:0;top:0;height:calc(1000*var(--u));
+    background:linear-gradient(rgba(8,24,48,.42),rgba(8,24,48,.18) 60%,rgba(8,24,48,0))}
+  .shade-b{position:absolute;left:0;right:0;bottom:0;height:calc(420*var(--u));
+    background:linear-gradient(rgba(8,24,48,0),rgba(8,24,48,.45))}
+
+  /* info block starts below the player's menu button (menu ends ~147 of the stage) */
+  .info{position:absolute;left:calc(60*var(--u));right:calc(60*var(--u));top:calc(195*var(--u))}
+  .tag{position:relative;display:inline-block;margin-left:calc(10*var(--u));
+    padding:calc(14*var(--u)) calc(30*var(--u)) calc(14*var(--u)) calc(44*var(--u));
+    background:linear-gradient(100deg,#E3A777,#C9864C);color:var(--navy);
+    font-family:'Prompt','IBM Plex Sans Thai',sans-serif;font-weight:600;font-size:calc(21*var(--u));letter-spacing:.22em;
+    transform:rotate(-5deg);transform-origin:left bottom;
+    clip-path:polygon(calc(18*var(--u)) 0,100% 0,100% 100%,calc(18*var(--u)) 100%,0 50%)}
+  .pin{position:absolute;left:calc(-14*var(--u));top:calc(-34*var(--u));width:calc(56*var(--u));height:calc(56*var(--u))}
+  h1{margin:calc(20*var(--u)) 0 0;font-weight:700;font-size:calc(72*var(--u));line-height:1.08;letter-spacing:-.005em;
+    text-shadow:0 calc(2*var(--u)) calc(10*var(--u)) rgba(0,0,0,.30)}
+  h1 .l2{display:block;color:var(--bronze-txt)}
+  h1.one .l2{display:inline}
+  .chips{display:flex;gap:calc(14*var(--u));margin-top:calc(30*var(--u))}
+  .chip{display:flex;align-items:center;gap:calc(10*var(--u));height:calc(64*var(--u));padding:0 calc(20*var(--u));
+    background:rgba(70,92,132,.58);border:calc(1.5*var(--u)) solid rgba(255,255,255,.22);border-radius:calc(12*var(--u));
+    font-size:calc(22*var(--u));color:rgba(255,255,255,.78)}
+  .chip svg{width:calc(28*var(--u));height:calc(28*var(--u));margin-right:calc(4*var(--u))}
+  .chip b{font-size:calc(30*var(--u));font-weight:700;color:#fff}
+  ul{list-style:none;margin:calc(18*var(--u)) 0 0;padding:0}
+  li{display:flex;align-items:center;gap:calc(16*var(--u));min-height:calc(48*var(--u));
+    font-size:calc(26*var(--u));font-weight:500;text-shadow:0 calc(2*var(--u)) calc(8*var(--u)) rgba(0,0,0,.45)}
+  li svg{width:calc(26*var(--u));height:calc(26*var(--u));flex:none}
+  .price{display:inline-flex;align-items:baseline;gap:calc(14*var(--u));margin-top:calc(30*var(--u));
+    padding:calc(20*var(--u)) calc(30*var(--u)) calc(18*var(--u)) calc(24*var(--u));border-radius:calc(6*var(--u));
+    background:linear-gradient(100deg,#B8743F 0%,#D69A69 35%,#F0C7A2 50%,#D69A69 65%,#B8743F 100%);color:var(--navy);
+    box-shadow:0 calc(6*var(--u)) calc(18*var(--u)) rgba(0,0,0,.25)}
+  .price small{font-size:calc(15*var(--u));font-weight:700;letter-spacing:.26em}
+  .price b{font-size:calc(36*var(--u));font-weight:700}
+  .price span{font-size:calc(19*var(--u));font-weight:600}
+  /* building logo bottom-right — the CTA dock owns bottom-left */
+  .bld{position:absolute;right:calc(60*var(--u));bottom:calc(70*var(--u));text-align:center;max-width:calc(420*var(--u))}
+  .bld img{height:calc(104*var(--u));max-width:100%;object-fit:contain;display:block;margin:0 auto}
+  .bld .nm{font-family:'Prompt','IBM Plex Sans Thai',sans-serif;font-weight:600;font-size:calc(40*var(--u));letter-spacing:.06em;
+    text-shadow:0 calc(2*var(--u)) calc(10*var(--u)) rgba(0,0,0,.4)}
+  .bld .ln{margin-top:calc(12*var(--u));font-size:calc(18*var(--u));color:rgba(255,255,255,.85)}
+
+  /* IG story render (?story=1): 1080x1920 canvas; IG's own profile bar sits where the
+     player menu does, its reply bar where the CTA dock does — same safe zones */
+  body.story{width:1080px;height:1920px}
+  body.story{--u:1px}
+  body.story .bld{bottom:200px}
+</style>
+</head>
+<body>
+<div class="card" id="c0"></div>
+<div class="card" id="c1"></div>
+<script>
+const DATA = window.__BOARD__ || { units: [] }
+const UNITS = (DATA.units || []).filter(u => u && u.photo)
+const PER_ROOM_MS = 7000
+const q = new URLSearchParams(location.search)
+const STORY = q.get('story') === '1'
+if (STORY) document.body.classList.add('story')
+
+const esc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+/* Sanity CDN → ask for the kiosk size only (weak boxes: never decode a full original) */
+const sized = (u, w) => !u ? '' : /cdn\.sanity\.io/.test(u) ? `${u}${u.includes('?') ? '&' : '?'}w=${w}&auto=format` : u
+const ord = n => { const v = n % 100; return n + (v >= 11 && v <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th')) }
+const BED = { studio: 'Studio', '1bed': '1-bed', '2bed': '2-bed', '3bed': '3-bed', '4bed': '4-bed' }
+const BED_N = { '1bed': 1, '2bed': 2, '3bed': 3, '4bed': '4+' }
+const fmtSale = p => { let s = (p / 1e6).toFixed(1); return '฿' + s.replace(/\.0$/, '') + 'M' }
+const fmtRent = p => '฿' + Number(p).toLocaleString('en-US')
+
+const B = '#D9935F'
+const I = {
+  bed:  `<svg viewBox="0 0 24 24" fill="none" stroke="${B}" stroke-width="1.6"><path d="M3 18V9.5A1.5 1.5 0 0 1 4.5 8h15A1.5 1.5 0 0 1 21 9.5V18M3 14h18M3 18v1.5M21 18v1.5"/><rect x="5.5" y="10" width="5" height="4" rx="1"/><rect x="13.5" y="10" width="5" height="4" rx="1"/></svg>`,
+  area: `<svg viewBox="0 0 24 24" fill="none" stroke="${B}" stroke-width="1.6"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M4 4l6 6M20 4l-6 6M20 20l-6-6M4 20l6-6"/></svg>`,
+  floor:`<svg viewBox="0 0 24 24" fill="none" stroke="${B}" stroke-width="1.6"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2M11 21v-3h2v3"/></svg>`,
+  pin:  `<svg viewBox="0 0 24 24"><path fill="${B}" d="M14.5 2.5l7 7-2 .8-3.3 3.3.4 4.4-1.6 1.6-4.2-4.2L5 21l-1-1 5.6-5.8-4.2-4.2L7 8.4l4.4.4L14.7 5.5z"/></svg>`,
+  tack: `<svg viewBox="0 0 24 24"><path fill="#22467F" stroke="#fff" stroke-width=".8" d="M14.5 2.5l7 7-2 .8-3.3 3.3.4 4.4-1.6 1.6-4.2-4.2L5 21l-1-1 5.6-5.8-4.2-4.2L7 8.4l4.4.4L14.7 5.5z"/></svg>`,
+}
+
+/* headline: the team's own words (Studio "Headline line 1/2"); empty → built from data */
+function headline(u) {
+  let h1 = u.h1, h2 = u.h2
+  if (!h1) {
+    h1 = u.type === 'studio' ? 'Studio condo' : `${BED[u.type] || 'Condo'} condo`
+    h2 = u.floor != null ? `on the ${ord(u.floor)} floor` : (u.sqm ? `${u.sqm} sqm` : '')
+  }
+  // a short pair reads as one line, like the original covers ("Garden duplex")
+  const one = h2 && (h1.length + h2.length) <= 16
+  return `<h1${one ? ' class="one"' : ''}>${esc(h1)}${h2 ? `${one ? ' ' : ''}<span class="l2">${esc(h2)}</span>` : ''}</h1>`
+}
+
+function html(u) {
+  const sale = u.mode === 'sale'
+  const bed = u.type === 'studio' ? `<span class="chip">${I.bed}<b>Studio</b></span>`
+    : BED_N[u.type] != null ? `<span class="chip">${I.bed}<b>${BED_N[u.type]}</b>Bed</span>` : ''
+  const hl = (u.hl || []).slice(0, 3)
+  return `
+    <img class="photo" alt="" decoding="async" src="${esc(sized(u.photo, 1080))}">
+    <div class="shade"></div><div class="shade-b"></div>
+    <div class="info">
+      <span class="tag"><span class="pin">${I.tack}</span>${sale ? 'CONDO FOR SALE' : 'CONDO FOR RENT'}</span>
+      ${headline(u)}
+      <div class="chips">
+        ${bed}
+        ${u.sqm ? `<span class="chip">${I.area}<b>${esc(u.sqm)}</b>sqm</span>` : ''}
+        ${u.floor != null ? `<span class="chip">${I.floor}<b>${esc(u.floor)}</b>Floor</span>` : ''}
+      </div>
+      ${hl.length ? `<ul>${hl.map(h => `<li>${I.pin}${esc(h)}</li>`).join('')}</ul>` : ''}
+      <div class="price"><small>${sale ? 'FOR SALE' : 'FOR RENT'}</small><b>${sale ? fmtSale(u.price) : fmtRent(u.price)}</b>${sale ? '' : '<span>/ month</span>'}</div>
+    </div>
+    <div class="bld">${DATA.logo ? `<img src="${esc(DATA.logo)}" alt="${esc(DATA.project || '')}">` : `<div class="nm">${esc(DATA.project || '')}</div>`}
+      ${DATA.line ? `<div class="ln">${esc(DATA.line)}</div>` : ''}</div>`
+}
+
+const cards = [document.getElementById('c0'), document.getElementById('c1')]
+let i = Math.max(0, Math.min(UNITS.length - 1, +(q.get('room') || 0))), live = 0
+window.__boardHold = false
+if (UNITS.length) {
+  cards[0].innerHTML = html(UNITS[i])
+  cards[0].classList.add('on')
+}
+if (!STORY && UNITS.length > 1) setInterval(() => {
+  if (window.__boardHold) return   // popup open → the card under the viewer stays put
+  i = (i + 1) % UNITS.length
+  const nx = cards[1 - live]
+  nx.innerHTML = html(UNITS[i])
+  const img = nx.querySelector('.photo')
+  const go = () => { nx.classList.add('on'); cards[live].classList.remove('on'); live = 1 - live
+    setTimeout(() => { if (!cards[live ^ 1].classList.contains('on')) cards[live ^ 1].innerHTML = '' }, 1000) }
+  img.complete ? go() : (img.onload = go, img.onerror = go)
+}, PER_ROOM_MS)
+
+/* player asks by postMessage (same contract as board-cards-v2 / board-ad): any point
+   answers with the card on screen — the whole page is that one card */
+const TAP = !!DATA.tap
+window.addEventListener('message', e => {
+  if (e.source !== window.parent) return
+  const m = e.data || {}
+  if (m.type === 'aq-board-hit') {
+    const u = TAP && UNITS[i]
+    e.source.postMessage({ type: 'aq-board-hit-result', id: m.id, tap: TAP, ref: u ? u.ref : null,
+      mode: u ? u.mode : null, taken: false, photos: !!u }, e.origin && e.origin !== 'null' ? e.origin : '*')
+  } else if (m.type === 'aq-board-hold') {
+    window.__boardHold = !!m.hold
+  }
+})
+</script>
+</body>
+</html>
