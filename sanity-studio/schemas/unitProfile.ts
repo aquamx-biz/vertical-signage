@@ -129,6 +129,15 @@ export default defineType({
         defineField({ name: 'heroPhoto', title: 'Hero photo', type: 'image' }),
         defineField({ name: 'gallery', title: 'Gallery', type: 'array', options: { layout: 'grid' },
           of: [{ type: 'image', fields: [defineField({ name: 'label', title: 'Label', type: 'string' })] }] }),
+        // Room card headline — the two-line title on the IG story AND the kiosk room slide
+        // (one format for both). Line 1 prints white, line 2 bronze. Empty = the card
+        // builds one from the data ("1-bed condo" / "on the 24th floor").
+        defineField({ name: 'headline1', title: 'Headline line 1 · หัวข้อบรรทัด 1', type: 'string',
+          description: 'White line, short — e.g. "Cosy 1-bed". English, max ~24 characters (longer may not fit the card).',
+          validation: (r) => r.max(24).warning('Long headline — may not fit on the card') }),
+        defineField({ name: 'headline2', title: 'Headline line 2 · หัวข้อบรรทัด 2', type: 'string',
+          description: 'Bronze line — e.g. "on the 24th floor". English, max ~26 characters (longer may not fit the card).',
+          validation: (r) => r.max(26).warning('Long headline — may not fit on the card') }),
         defineField({ name: 'highlights', title: 'Highlights', type: 'array', of: [{ type: 'string' }],
           description: 'Real selling points of the unit only — never lease terms or availability.' }),
         defineField({ name: 'generatedAt', title: 'Generated at', type: 'datetime' }),
