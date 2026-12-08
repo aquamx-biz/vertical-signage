@@ -43,7 +43,8 @@ const OI_ZONE_EN = { low: 'Low floor', mid: 'Mid floor', high: 'High floor' }
 /* รูปห้องที่เจ้าของส่งมาและเปิดให้แสดง (photosPublic) เท่านั้น — รูปจากประกาศเอเจนต์
    ที่ทีมเก็บไว้ใช้ภายในไม่ขึ้นจอ (กติกาเดิม) · 26 ต.ค. 2569: ห้องมีรูปได้ไอคอนบนบอร์ด
    แตะแล้วดูรูป+รายละเอียดบนจอ */
-const PHOTO_PROJECTION = `photosPublic, "photos": photos[0...24].asset->url, features`
+const PHOTO_PROJECTION = `photosPublic, "photos": photos[0...24].asset->url, features,
+  "card": fbInfographic{ headline1, headline2, highlights, "hero": heroPhoto.asset->url }`
 const roomPhotos = p => p?.photosPublic === true ? (p.photos ?? []).filter(Boolean) : []
 
 function boardOrderItem(p, mode) {
@@ -149,6 +150,25 @@ const adTemplate = readFileSync(join(__dirname, 'board-ad.html'), 'utf8')
 const AD_MIN_UNITS = 3
 const AD_SECONDS = 32            // การ์ดเลื่อนทุก 4 วิ → 8 จังหวะต่อรอบ
 const BOARD_AD_OFF = new Set([])
+/* Room cards (room-cards.html → /board-cards/rooms/) — the IG-story card, one room at a
+   time, every room on the board that has owner photos (rent and sale = separate cards).
+   REPLACES the unit boards: with room cards on, every board slide (/board/, /board-cards/
+   and the listing ad) is dropped from the playlist — even when the building has no photo
+   room yet (owner's call 2026-12-08: "เอาออกหมด"). Rollback per building = put its code
+   in ROOM_CARDS_OFF and rebuild (boards come back untouched — their media never changed). */
+const ROOM_CARDS_OFF = new Set([])
+const ROOM_SECONDS = 7           // per card — must match PER_ROOM_MS in room-cards.html
+const roomCardsTemplate = readFileSync(join(__dirname, 'room-cards.html'), 'utf8')
+// building wordmark + location line on the card (bottom-right). Logo file is optional
+// (img/room-cards/<code>/logo.png, white on transparent) — no file = the name in type.
+const ROOM_CARD_LINE = {
+  '39-by-sansiri':  'Sukhumvit 39 · BTS Phrom Phong',
+  'lumpini-24':     'Sukhumvit 24 · BTS Phrom Phong',
+  'the-room-skv21': 'Sukhumvit 21 · MRT Sukhumvit',
+  'noble-be19':     'Sukhumvit 19 · BTS Asok',
+  'siri-at-sukhumvit-rent-space': 'Sukhumvit 38 · BTS Thong Lo',
+  'siamese-thirty-nine':          'Sukhumvit 39 · BTS Phrom Phong',
+}
 const adAssets = code => {
   const dir = join(__dirname, 'img', 'board-ad', code)
   const hero = ['hero.jpg', 'hero.webp', 'hero.png'].find(f => existsSync(join(dir, f)))
@@ -572,6 +592,7 @@ for (const project of projects) {
      (L24-U391, พบ 5 ต.ค. 2569) · ห้องเข้ามาทางไหนก็ตาม บอร์ดกับ popup เห็นชุดเดียวกันเสมอ */
   const boardItems = new Map()
   const adUnits = []                  // ห้องมีรูป (เจ้าของเปิดให้แสดง) จากทุกโหมด → การ์ดบนหน้า listing ad
+  const roomCards = []                // same rooms → one IG-story card each (room-cards.html)
   for (const b of unitBoards ?? []) {
     const mode = b.mode === 'sale' ? 'sale' : 'rent'
     if (bakedBoardModes.has(mode)) {
@@ -645,6 +666,13 @@ for (const project of projects) {
         const dup = adUnits.filter(u => u.ref === r.ref).length
         adUnits.push({ ref: r.ref, mode, type: r.type, sqm: r.sqm, floorNo: r.floorNo, floor: r.floor, price: r.price,
           photo: ph[Math.min(dup, ph.length - 1)], _since: String(p.onBoardFirstAt ?? ''), _checked: String(p.lastCheckedAt ?? '') })
+        // rent and sale of one unit = two cards (owner 2026-12-08: mirrors the IG / page posts)
+        const c = p.card ?? {}
+        roomCards.push({ ref: p.refCode, mode, type: p.bedType ?? null, sqm: p.sqm ?? null,
+          floor: FLOOR_BY_REF.get(p.refCode) ?? null, price: p.priceTHB,
+          h1: c.headline1 || null, h2: c.headline2 || null,
+          hl: (c.highlights?.length ? c.highlights : (p.features ?? [])).filter(Boolean).slice(0, 3),
+          photo: c.hero || ph[0], _since: String(p.onBoardFirstAt ?? '') })
       }
       boardItems.set(`offer-board-${code}-${mode}`, picked.map(toItem))
       const byBed = {}
@@ -709,7 +737,9 @@ for (const project of projects) {
 
   // ── Listing ad → board-cards/ad/index.html (เฉพาะตึกที่พร้อม — ดูเงื่อนไขที่ adAssets) ──
   let adModes = null
-  const adA = BOARD_AD_OFF.has(code) || BOARD_TAP_OFF.has(code) ? null : adAssets(code)
+  const roomCardsOn = !ROOM_CARDS_OFF.has(code)
+  // room cards replace the listing ad too — it fronted the boards that are now gone
+  const adA = roomCardsOn || BOARD_AD_OFF.has(code) || BOARD_TAP_OFF.has(code) ? null : adAssets(code)
   if (adA && adUnits.length >= AD_MIN_UNITS) {
     // ห้องที่เข้าบอร์ดล่าสุดขึ้นก่อน · เพดาน 8 ใบ (ตรงกับเทมเพลต)
     adUnits.sort((x, y) => y._since.localeCompare(x._since))
@@ -744,6 +774,47 @@ for (const project of projects) {
     console.log(`  board-ad: ${adData.units.length} การ์ด (ห้องมีรูป ${adUnits.length}) · โหมด ${adModes ? Object.keys(adModes).join('+') : '— (ไม่มี offer บอร์ดรวม → ไม่ออกอากาศ)'}`)
   } else if (adA) {
     console.log(`  board-ad: ข้าม — ห้องมีรูป ${adUnits.length} (ต้อง ≥ ${AD_MIN_UNITS})`)
+  }
+
+  // ── Room cards → board-cards/rooms/index.html (replaces every board slide) ──
+  // Lives under /board-cards/ on purpose: the player's card-tap path and the
+  // web-board guard below both key on that prefix.
+  let roomModes = null
+  if (roomCardsOn && roomCards.length) {
+    roomCards.sort((x, y) => y._since.localeCompare(x._since))   // newest on the board first
+    const logoDir = join(__dirname, 'img', 'room-cards', code)
+    const logo = ['logo.png', 'logo.svg', 'logo.webp'].find(f => existsSync(join(logoDir, f))) ?? null
+    const rcData = {
+      project: title, logo, line: ROOM_CARD_LINE[code] ?? '', tap: true,
+      units: roomCards.map(({ _since, ...u }) => u),
+    }
+    rcData.rev = createHash('sha1').update(JSON.stringify(rcData)).digest('hex').slice(0, 8)
+    const rcDir = join(outDir, 'board-cards', 'rooms')
+    mkdirSync(rcDir, { recursive: true })
+    writeFileSync(join(rcDir, 'index.html'), roomCardsTemplate.replace('</head>',
+      `<script>/* baked by build.mjs — rev ${rcData.rev} */\nwindow.__BOARD__ = ${JSON.stringify(rcData)};\n</script>\n</head>`), 'utf8')
+    if (logo) copyFileSync(join(logoDir, logo), join(rcDir, logo))
+    bakedBoardPaths.add('/board-cards/rooms/')
+    // the popup behind a card = that mode's board offer, rooms from the board rows
+    // some buildings (S39) only have per-bed board offers (…-rent-1bed) — borrow the
+    // first one's slug/CTA; the popup still lists every room of the mode
+    const rcOffers = await sanityFetch(
+      `*[_type == "offer" && string::startsWith(_id, "offer-board-${code}-") && status == true] | order(_id asc){
+         _id, "slug": slug.current, title_th, title_en, ctaType }`)
+    roomModes = {}
+    for (const m of ['rent', 'sale']) {
+      const id = `offer-board-${code}-${m}`
+      const o = (rcOffers ?? []).find(x => x._id === id) ?? (rcOffers ?? []).find(x => x._id.startsWith(`${id}-`))
+      const items = boardItems.get(id)
+      if (!o || !items?.length) continue
+      roomModes[m] = { offerSlug: o.slug ?? id, category: m === 'rent' ? 'forRent' : 'forSale',
+        title_th: o.title_th ?? null, title_en: o.title_en ?? null, ctaType: o.ctaType ?? 'order', orderItems: items }
+    }
+    if (!Object.keys(roomModes).length) roomModes = null
+    const n = { rent: roomCards.filter(u => u.mode === 'rent').length, sale: roomCards.filter(u => u.mode === 'sale').length }
+    console.log(`  room-cards: ${roomCards.length} การ์ด (เช่า ${n.rent} · ขาย ${n.sale}) · โหมด ${roomModes ? Object.keys(roomModes).join('+') : '— (ไม่มี offer บอร์ด → ไม่ออกอากาศ)'}`)
+  } else if (roomCardsOn) {
+    console.log('  room-cards: ไม่มีห้องที่มีรูป — ไม่มีสไลด์ห้อง (บอร์ดเดิมถูกถอดทั้งหมด)')
   }
 
   // Web-board guard — a web slide may only air if the page it embeds was BAKED
@@ -790,6 +861,43 @@ for (const project of projects) {
       })
       console.log(`  board-ad: สไลด์ออกอากาศ ${AD_SECONDS} วิ หน้า "${base.title ?? 'board'}"`)
     }
+  }
+  /* Room cards — ONE synthetic slide where the first board slide was (it borrows that
+     slide's provider/contact, like the listing ad), then EVERY board slide of ours
+     leaves the playlist. No photo room = no room slide, boards still leave. */
+  if (roomCardsOn && Array.isArray(playlist)) {
+    const boardUrl = s => {
+      if ((s.mediaType ?? s.type) !== 'web') return null
+      let u; try { u = new URL(s.webUrl ?? s.url) } catch { return null }
+      const ours = (u.hostname.endsWith('.netlify.app') && u.hostname.split('.')[0] === code) || u.hostname === siteHost ||
+                   u.hostname === 'player.aquamx.local'
+      return ours && BOARD_PATH_RE.test(u.pathname) ? u : null
+    }
+    const at = playlist.findIndex(s => boardUrl(s))
+    const base = at >= 0 ? playlist[at] : null
+    let rcSlide = null
+    if (base && roomModes) {
+      const first = roomModes.rent ?? roomModes.sale
+      rcSlide = {
+        ...base,
+        title: `Rooms — ${title}`, title_en: `Rooms — ${title}`,
+        url: `${boardUrl(base).origin}/board-cards/rooms/`,
+        mediaId: `media-board-${code}-rooms`,
+        eyebrow: null, sub_th: null, sub_en: null,
+        offerId: null, offerSlug: first.offerSlug, orderItems: first.orderItems,
+        category: first.category, ctaType: first.ctaType, ctaLabel: null, ctaType2: null, ctaLabel2: null,
+        displayDuration: null, imageDurationOverride: null,
+        // every card once per pass (15 s floor, same as the boards)
+        defaultDuration: Math.max(15, roomCards.length * ROOM_SECONDS),
+        defaultImageDuration: Math.max(15, roomCards.length * ROOM_SECONDS),
+        adModes: roomModes, roomCards: true,
+      }
+    }
+    const before = playlist.length
+    for (let k = playlist.length - 1; k >= 0; k--) if (boardUrl(playlist[k])) playlist.splice(k, 1)
+    const gone = before - playlist.length
+    if (rcSlide) playlist.splice(Math.min(at, playlist.length), 0, rcSlide)
+    console.log(`  room-cards: ถอดสไลด์บอร์ด ${gone} ใบ · ${rcSlide ? `สไลด์ห้อง 1 ใบ ${rcSlide.defaultDuration} วิ` : 'ไม่มีสไลด์ห้อง'}`)
   }
   const airablePlaylist = (playlist ?? []).filter(s => {
     const href = s.webUrl ?? s.url
