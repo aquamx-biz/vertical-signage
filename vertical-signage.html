@@ -3314,6 +3314,7 @@ function adaptPlaylistToSlots(pl) {
             _menuItems: Array.isArray(item.menuItems) ? item.menuItems : [],
             _orderItems: Array.isArray(item.orderItems) ? item.orderItems : [],
             _adModes: adModes,   // listing ad only — see adModeSlot()
+            _roomCards: roomCards,   // swipe steps rooms inside the slide first — see roomStep()
             _fulfillment: Array.isArray(item.fulfillment) ? item.fulfillment : [],
             _payOnline: item.payOnline === true,
             // Shop schedule (open/close derived from Opening Hours text when blank)
@@ -3843,7 +3844,7 @@ function preloadNextSlotVideo(idx) {
      the configured per-image duration) then advance; single image just shows.
    - NOTICE → handled by the dwell timer in scheduleNext().
    Pauses any video in the slots being left. */
-function manageSlotVideo(idx) {
+function manageSlotVideo(idx, resume = false) {   // resume: same slide after a popup/swipe — don't restart its web page
     const myToken = ++advanceToken;   // any earlier pending advance is now stale
     clearAllSlotTimers();
 
@@ -3878,8 +3879,10 @@ function manageSlotVideo(idx) {
     if (s.mediaType === 'web' && s.webUrl) {
         const w = el && el.querySelector('.slot-web');
         if (!w) { scheduleNext(); return; }
-        // always re-attach: a fresh load restarts the board at page 1
-        w.setAttribute('src', s.webUrl);
+        // entering the slide: re-attach, a fresh load restarts the board at page 1.
+        // resuming it (popup closed / room swiped): keep the page where the viewer left it
+        // — reloading jumped the room cards back to room 1 — and only re-arm the dwell.
+        if (!resume || w.getAttribute('src') !== s.webUrl) w.setAttribute('src', s.webUrl);
         advanceTimer = setTimeout(advanceFromMedia, s.durationMs || 63000);
         return;
     }
@@ -4185,7 +4188,7 @@ function scheduleNext() {
    from every close handler so no path can stall the rotation. */
 function resumeRotation() {
     if (isMenuOpen) return;       // still inside a menu/category — don't resume yet
-    manageSlotVideo(cur);
+    manageSlotVideo(cur, true);
     scheduleNext();
 }
 
@@ -4320,8 +4323,9 @@ function mockNews() {
 const TX_KEYS = { '1': 'cube', '2': 'flip', '3': 'zoom', '4': 'push', '5': 'book' };
 document.addEventListener('keydown', e => {
     if (!SLOTS.length) return;
-    if (e.key === 'ArrowRight') { preExitCurrent(); setTimeout(() => showSlot((cur + 1) % SLOTS.length), PRE_EXIT_MS); }
-    if (e.key === 'ArrowLeft')  { preExitCurrent(); setTimeout(() => showSlot((cur - 1 + SLOTS.length) % SLOTS.length), PRE_EXIT_MS); }
+    // arrows (keyboard / box remote) = a swipe: room cards step a room before changing slide
+    if (e.key === 'ArrowRight') { if (window.__swipeAdvance) window.__swipeAdvance(1); return; }
+    if (e.key === 'ArrowLeft')  { if (window.__swipeAdvance) window.__swipeAdvance(-1); return; }
     if (TX_KEYS[e.key]) { forcedTx = TX_KEYS[e.key]; preExitCurrent(); setTimeout(() => showSlot((cur + 1) % SLOTS.length), PRE_EXIT_MS); }
     if (e.key === 'd' || e.key === 'D') {
         const b = document.getElementById('devBadge');
@@ -4369,7 +4373,29 @@ document.addEventListener('keydown', e => {
     stage.addEventListener('touchend',   end,   { passive: true });
     stage.addEventListener('mousedown',  start);
     stage.addEventListener('mouseup',    end);
+    // a mouse drag over a slide image starts the browser's native image drag, which
+    // swallows mouseup → the swipe never ended (desktop preview / mouse-driven boxes)
+    stage.addEventListener('dragstart', e => e.preventDefault());
+    window.__swipeAdvance = d => swipeAdvance(d);
+    /* Room cards: ONE slide holds every room, so a swipe first steps to the next/previous
+       ROOM inside it; only past the last (or before the first) room does it change slide. */
+    let stepping = false;
     function swipeAdvance(dir) {
+        const s = SLOTS[cur], fr = s && s._roomCards && slots[cur] && slots[cur].querySelector('iframe.slot-web');
+        if (fr) {
+            if (stepping) return;
+            stepping = true;
+            roomStep(fr, dir).then(moved => {
+                stepping = false;
+                if (!moved) return slideAdvance(dir);
+                if (window.__swipeHintLearned) window.__swipeHintLearned();
+                manageSlotVideo(cur, true);    // someone is browsing rooms — full dwell again, page kept
+            });
+            return;
+        }
+        slideAdvance(dir);
+    }
+    function slideAdvance(dir) {
         clearTimeout(advanceTimer);            // cancel the pending auto-advance
         if (window.__swipeHintLearned) window.__swipeHintLearned();   // they know now — stop hinting
         forcedTx = dir > 0 ? 'push' : 'push-r';
@@ -6237,7 +6263,7 @@ let _heldBoardFrame = null, _tapDown = null, _hitSeq = 0;
 const _hitWaits = new Map();
 window.addEventListener('message', e => {
     const m = e.data || {};
-    if (m.type !== 'aq-board-hit-result') return;
+    if (m.type !== 'aq-board-hit-result' && m.type !== 'aq-room-step-result') return;
     const w = _hitWaits.get(m.id);
     if (!w || e.source !== w.win) return;          // only the board we asked
     _hitWaits.delete(m.id);
@@ -6251,6 +6277,18 @@ function askBoard(fr, x, y) {
         try { win.postMessage({ type: 'aq-board-hit', id, x, y }, '*'); }
         catch (err) { _hitWaits.delete(id); return resolve(null); }
         setTimeout(() => { if (_hitWaits.delete(id)) resolve(null); }, 400);   // old board / no answer → no tap
+    });
+}
+/* room-cards page: step one room (dir +1 next / -1 previous). Resolves true when it moved,
+   false at the first/last room or when the page doesn't answer (→ caller changes slide). */
+function roomStep(fr, dir) {
+    return new Promise(resolve => {
+        const id = ++_hitSeq, win = fr.contentWindow;
+        if (!win) return resolve(false);
+        _hitWaits.set(id, { win, resolve: m => resolve(!!(m && m.moved)) });
+        try { win.postMessage({ type: 'aq-room-step', id, dir }, '*'); }
+        catch (err) { _hitWaits.delete(id); return resolve(false); }
+        setTimeout(() => { if (_hitWaits.delete(id)) resolve(false); }, 300);
     });
 }
 function boardHold(fr, hold) {
