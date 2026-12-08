@@ -22,6 +22,26 @@
   body{font-family:'IBM Plex Sans','IBM Plex Sans Thai',sans-serif;color:#fff}
   .card{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s linear .9s}
   .card.on{opacity:1;visibility:visible;transition:opacity .9s ease,visibility 0s}
+  /* swipe = push (transform only, two layers); the leaving card ends .off = opacity 0 + hidden */
+  .card.in-r,.card.in-l,.card.out-l,.card.out-r{opacity:1;visibility:visible;transition:none}
+  .card.in-r{animation:inR .45s cubic-bezier(.2,.7,.2,1) both}
+  .card.in-l{animation:inL .45s cubic-bezier(.2,.7,.2,1) both}
+  .card.out-l{animation:outL .45s cubic-bezier(.2,.7,.2,1) both}
+  .card.out-r{animation:outR .45s cubic-bezier(.2,.7,.2,1) both}
+  .card.off{transition:none}
+  @keyframes inR{from{transform:translateX(100%)}to{transform:none}}
+  @keyframes inL{from{transform:translateX(-100%)}to{transform:none}}
+  @keyframes outL{to{transform:translateX(-100%)}}
+  @keyframes outR{to{transform:translateX(100%)}}
+  /* "‹ 3 / 10 ›" — tells a passer-by there are more rooms to swipe through (top-right:
+     the menu button owns top-left, the CTA dock bottom-left, the logo bottom-right) */
+  .count{position:absolute;top:calc(64*var(--u));right:calc(60*var(--u));z-index:2;display:flex;align-items:center;
+    gap:calc(14*var(--u));height:calc(60*var(--u));padding:0 calc(22*var(--u));border-radius:calc(30*var(--u));
+    background:rgba(8,24,48,.5);border:calc(1.5*var(--u)) solid rgba(255,255,255,.22);
+    font-size:calc(26*var(--u));font-weight:600;font-variant-numeric:tabular-nums;color:#fff}
+  .count .ch{font-size:calc(34*var(--u));line-height:1;color:rgba(255,255,255,.55);margin-top:calc(-4*var(--u))}
+  .count .of{color:rgba(255,255,255,.6);font-weight:500}
+  body.story .count{display:none}
   .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .shade{position:absolute;left:0;right:0;top:0;height:calc(1000*var(--u));
     background:linear-gradient(rgba(8,24,48,.42),rgba(8,24,48,.18) 60%,rgba(8,24,48,0))}
@@ -75,6 +95,7 @@
 <body>
 <div class="card" id="c0"></div>
 <div class="card" id="c1"></div>
+<div class="count" id="count" hidden></div>
 <script>
 const DATA = window.__BOARD__ || { units: [] }
 const UNITS = (DATA.units || []).filter(u => u && u.photo)
@@ -139,20 +160,62 @@ function html(u) {
 const cards = [document.getElementById('c0'), document.getElementById('c1')]
 let i = Math.max(0, Math.min(UNITS.length - 1, +(q.get('room') || 0))), live = 0
 window.__boardHold = false
+const countEl = document.getElementById('count')
+const ROTATE = !STORY && UNITS.length > 1
+function paintCount() {
+  if (!ROTATE) return
+  countEl.hidden = false
+  countEl.innerHTML = `<span class="ch">‹</span><span>${i + 1} <span class="of">/ ${UNITS.length}</span></span><span class="ch">›</span>`
+}
+/* neighbours' photos fetched ahead, so a swipe lands on a photo, not on navy */
+const warm = []
+function preload() {
+  warm.length = 0
+  for (const d of [1, -1]) {
+    const u = UNITS[(i + d + UNITS.length) % UNITS.length]
+    const im = new Image(); im.src = sized(u.photo, 1080); warm.push(im)
+  }
+}
+/* show room n: dir 0 = auto crossfade (waits for the photo), ±1 = swipe push (immediate) */
+let gen = 0
+function show(n, dir) {
+  i = n; paintCount()
+  const nx = cards[1 - live], old = cards[live], my = ++gen
+  nx.className = 'card'
+  nx.innerHTML = html(UNITS[i])
+  const go = () => {
+    if (my !== gen) return                       // a newer step already took over
+    if (dir) {
+      nx.classList.add('on', dir > 0 ? 'in-r' : 'in-l')
+      old.className = 'card ' + (dir > 0 ? 'out-l' : 'out-r')
+    } else {
+      nx.classList.add('on'); old.classList.remove('on')
+    }
+    live = 1 - live
+    setTimeout(() => {
+      nx.classList.remove('in-r', 'in-l')
+      if (!old.classList.contains('on')) { old.className = 'card off'; old.innerHTML = '' }
+    }, dir ? 480 : 1000)
+    preload()
+  }
+  const img = nx.querySelector('.photo')
+  if (dir || img.complete) go(); else { img.onload = go; img.onerror = go }
+}
+let timer = null
+function arm() {
+  clearTimeout(timer)
+  if (ROTATE) timer = setTimeout(() => {
+    if (!window.__boardHold) show((i + 1) % UNITS.length, 0)   // popup open → the card under the viewer stays put
+    arm()
+  }, PER_ROOM_MS)
+}
 if (UNITS.length) {
   cards[0].innerHTML = html(UNITS[i])
   cards[0].classList.add('on')
+  paintCount()
+  if (ROTATE) preload()
+  arm()
 }
-if (!STORY && UNITS.length > 1) setInterval(() => {
-  if (window.__boardHold) return   // popup open → the card under the viewer stays put
-  i = (i + 1) % UNITS.length
-  const nx = cards[1 - live]
-  nx.innerHTML = html(UNITS[i])
-  const img = nx.querySelector('.photo')
-  const go = () => { nx.classList.add('on'); cards[live].classList.remove('on'); live = 1 - live
-    setTimeout(() => { if (!cards[live ^ 1].classList.contains('on')) cards[live ^ 1].innerHTML = '' }, 1000) }
-  img.complete ? go() : (img.onload = go, img.onerror = go)
-}, PER_ROOM_MS)
 
 /* player asks by postMessage (same contract as board-cards-v2 / board-ad): any point
    answers with the card on screen — the whole page is that one card */
@@ -164,6 +227,12 @@ window.addEventListener('message', e => {
     const u = TAP && UNITS[i]
     e.source.postMessage({ type: 'aq-board-hit-result', id: m.id, tap: TAP, ref: u ? u.ref : null,
       mode: u ? u.mode : null, taken: false, photos: !!u }, e.origin && e.origin !== 'null' ? e.origin : '*')
+  } else if (m.type === 'aq-room-step') {
+    // a swipe: step one room; at the first/last room say no, so the player changes slide
+    const n = i + (m.dir > 0 ? 1 : -1)
+    const moved = ROTATE && !window.__boardHold && n >= 0 && n < UNITS.length
+    if (moved) { show(n, m.dir > 0 ? 1 : -1); arm() }
+    e.source.postMessage({ type: 'aq-room-step-result', id: m.id, moved }, e.origin && e.origin !== 'null' ? e.origin : '*')
   } else if (m.type === 'aq-board-hold') {
     window.__boardHold = !!m.hold
   }
