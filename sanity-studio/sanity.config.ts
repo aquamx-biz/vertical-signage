@@ -411,6 +411,7 @@ export default defineConfig([{
             can('marketSnapshot') && S.documentTypeListItem('marketSnapshot').title('Market Snapshots (สถิติตลาด)'),
             can('scrapeRound')    && S.documentTypeListItem('scrapeRound').title('Scrape Rounds (สรุปรอบเก็บข้อมูล)'),
             can('demandSource')   && S.documentTypeListItem('demandSource').title('Marketing Channels (groups & portals)'),
+            can('peer')           && S.documentTypeListItem('peer').title('Peers (similar businesses)'),
           ]),
 
           // ── CRM ────────────────────────────────────────────────────────────
