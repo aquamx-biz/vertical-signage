@@ -45,6 +45,7 @@ import marketSnapshot     from './marketSnapshot'
 import scrapeRound        from './scrapeRound'
 import unitProfile        from './unitProfile'
 import demandSource       from './demandSource'
+import peer               from './peer'
 import lineInbox           from './lineInbox'
 import lineKeywords        from './lineKeywords'
 import bankAccount        from './bankAccount'
@@ -98,6 +99,7 @@ export const schemaTypes = [
   scrapeRound,
   unitProfile,
   demandSource,
+  peer,
   lineInbox,
   lineKeywords,
   bankAccount,
