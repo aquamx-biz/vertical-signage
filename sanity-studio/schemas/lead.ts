@@ -1,5 +1,24 @@
 import { defineField, defineType } from 'sanity'
 
+/** One standard station list for lead.stationsWanted, so demand can be matched to projects. */
+const SEEKER_STATIONS = [
+  // BTS Sukhumvit line
+  'BTS Mo Chit', 'BTS Saphan Khwai', 'BTS Ari', 'BTS Sanam Pao', 'BTS Victory Monument', 'BTS Phaya Thai',
+  'BTS Ratchathewi', 'BTS Siam', 'BTS Chit Lom', 'BTS Phloen Chit', 'BTS Nana', 'BTS Asok', 'BTS Phrom Phong',
+  'BTS Thong Lo', 'BTS Ekkamai', 'BTS Phra Khanong', 'BTS On Nut', 'BTS Bang Chak', 'BTS Punnawithi',
+  'BTS Udom Suk', 'BTS Bang Na', 'BTS Bearing',
+  // BTS Silom line
+  'BTS National Stadium', 'BTS Ratchadamri', 'BTS Sala Daeng', 'BTS Chong Nonsi', 'BTS Saint Louis',
+  'BTS Surasak', 'BTS Saphan Taksin', 'BTS Krung Thon Buri', 'BTS Wongwian Yai', 'BTS Pho Nimit',
+  // MRT Blue line
+  'MRT Sanam Chai', 'MRT Itsaraphap', 'MRT Hua Lamphong', 'MRT Sam Yan', 'MRT Si Lom', 'MRT Lumphini',
+  'MRT Khlong Toei', 'MRT Queen Sirikit National Convention Centre', 'MRT Sukhumvit', 'MRT Phetchaburi',
+  'MRT Phra Ram 9', 'MRT Thailand Cultural Centre', 'MRT Huai Khwang', 'MRT Sutthisan', 'MRT Ratchadaphisek',
+  'MRT Lat Phrao', 'MRT Phahon Yothin', 'MRT Chatuchak Park', 'MRT Bang Sue',
+  // Airport Rail Link
+  'ARL Ratchaprarop', 'ARL Makkasan', 'ARL Ramkhamhaeng', 'ARL Hua Mak',
+]
+
 /**
  * Lead — someone who came to US (kiosk, web, LINE OA) wanting one thing.
  *
@@ -259,6 +278,41 @@ export default defineType({
       description: 'Anything that rules a unit in or out: pets, wheelchair access, small children, required floor, must-have facilities.',
       hidden: ({ document }: any) => (document?.leadType ?? 'findCondo') !== 'findCondo' }),
 
+    // ── Find a condo: fields for matching demand to projects (Sakchai 9 Dec 2026) ──
+    // Turned into a list of projects to search Facebook for stock. Filled by every
+    // seeker scan; see Bot Rules › Facebook Outreach › wording "Fill the seeker fields".
+    defineField({ group: 'request', name: 'stationsWanted', title: 'Stations wanted', type: 'array', of: [{ type: 'string' }],
+      options: { list: SEEKER_STATIONS },
+      description: 'Each station the person named, or the station of a soi or area they named (Thonglor → Thong Lo). Picked from one standard list so it can be matched to projects. The words they used stay in Area / Station.',
+      hidden: ({ document }: any) => (document?.leadType ?? 'findCondo') !== 'findCondo' }),
+    defineField({ group: 'request', name: 'budgetMin', title: 'Budget from (THB)', type: 'number',
+      description: 'Lower end of a stated range. A single figure goes in Budget to (and in Budget).',
+      hidden: ({ document }: any) => (document?.leadType ?? 'findCondo') !== 'findCondo' }),
+    defineField({ group: 'request', name: 'budgetMax', title: 'Budget to (THB)', type: 'number',
+      description: 'Upper end of the range, or the single figure stated. Per month for rent, total for a purchase.',
+      hidden: ({ document }: any) => (document?.leadType ?? 'findCondo') !== 'findCondo' }),
+    defineField({ group: 'request', name: 'projectsNotListed', title: 'Projects named, not in our list', type: 'array', of: [{ type: 'string' }],
+      options: { layout: 'tags' },
+      description: 'Project names the person mentioned that have no Project Site yet — counted to decide which projects to add.',
+      hidden: ({ document }: any) => (document?.leadType ?? 'findCondo') !== 'findCondo' }),
+    defineField({ group: 'request', name: 'posterRole', title: 'Posted by', type: 'string',
+      options: { list: [
+        { title: 'The person looking (direct)', value: 'direct' },
+        { title: 'An agent for a client',      value: 'agent' },
+      ], layout: 'radio' },
+      hidden: ({ document }: any) => (document?.leadType ?? 'findCondo') !== 'findCondo' }),
+    defineField({ group: 'request', name: 'postLanguage', title: 'Post language', type: 'string',
+      options: { list: [
+        { title: 'Thai',    value: 'th' },
+        { title: 'English', value: 'en' },
+        { title: 'Chinese', value: 'zh' },
+        { title: 'Other',   value: 'other' },
+      ], layout: 'radio' },
+      hidden: ({ document }: any) => (document?.leadType ?? 'findCondo') !== 'findCondo' }),
+    defineField({ group: 'request', name: 'postedAt', title: 'Posted at', type: 'datetime',
+      description: 'When the person posted (from the post), not when we found it.',
+      hidden: ({ document }: any) => !document?.sourceUrl && document?.source !== 'facebook' }),
+
     defineField({ group: 'request', name: 'listingProject', title: 'Project', type: 'reference', to: [{ type: 'projectSite' }],
       description: 'List a property: the building the unit is in. Leasing: the Project Site the juristic person filled in from the LINE form.',
       hidden: ({ document }: any) => !['listProperty', 'leasing'].includes(document?.leadType) }),
@@ -285,7 +339,8 @@ export default defineType({
       hidden: ({ document }: any) => document?.leadType !== 'shop' }),
     defineField({ group: 'request', name: 'buildingsWanted', title: 'Buildings Wanted', type: 'array',
       of: [{ type: 'reference', to: [{ type: 'projectSite' }] }],
-      hidden: ({ document }: any) => document?.leadType !== 'shop' }),
+      description: 'Shop: buildings it wants screens in. Find a condo: every project in our list the person named.',
+      hidden: ({ document }: any) => !['shop', 'findCondo'].includes(document?.leadType ?? 'findCondo') }),
     defineField({ group: 'request', name: 'packageInterest', title: 'Package of Interest', type: 'string',
       hidden: ({ document }: any) => document?.leadType !== 'shop' }),
 
