@@ -159,8 +159,9 @@ const BOARD_AD_OFF = new Set([])
 const ROOM_CARDS_OFF = new Set([])
 const ROOM_SECONDS = 7           // per card — must match PER_ROOM_MS in room-cards.html
 const roomCardsTemplate = readFileSync(join(__dirname, 'room-cards.html'), 'utf8')
-// building wordmark + location line on the card (bottom-right). Logo file is optional
-// (img/room-cards/<code>/logo.png, white on transparent) — no file = the name in type.
+// building wordmark + location line on the card (bottom-right). The logo is the
+// building's projectSite.logoOnDark in Sanity (the one place building logos live);
+// none there = the name in type, with a build warning so the gap gets seen.
 const ROOM_CARD_LINE = {
   '39-by-sansiri':  'Sukhumvit 39 · BTS Phrom Phong',
   'lumpini-24':     'Sukhumvit 24 · BTS Phrom Phong',
@@ -782,8 +783,9 @@ for (const project of projects) {
   let roomModes = null
   if (roomCardsOn && roomCards.length) {
     roomCards.sort((x, y) => y._since.localeCompare(x._since))   // newest on the board first
-    const logoDir = join(__dirname, 'img', 'room-cards', code)
-    const logo = ['logo.png', 'logo.svg', 'logo.webp'].find(f => existsSync(join(logoDir, f))) ?? null
+    const site = await sanityFetch(`*[_type == "projectSite" && projectEn in ${JSON.stringify(unitProjectNames)} && defined(logoOnDark.asset)][0]{ "url": logoOnDark.asset->url }`)
+    const logo = site?.url ? `${site.url}?h=240` : null
+    if (!logo) console.warn(`  ⚠ room-cards: ไม่มีโลโก้ขาว (projectSite.logoOnDark) ของ ${title} ใน Sanity — การ์ดจะแสดงชื่อตึกแทน`)
     const rcData = {
       project: title, logo, line: ROOM_CARD_LINE[code] ?? '', tap: true,
       units: roomCards.map(({ _since, ...u }) => u),
@@ -793,7 +795,6 @@ for (const project of projects) {
     mkdirSync(rcDir, { recursive: true })
     writeFileSync(join(rcDir, 'index.html'), roomCardsTemplate.replace('</head>',
       `<script>/* baked by build.mjs — rev ${rcData.rev} */\nwindow.__BOARD__ = ${JSON.stringify(rcData)};\n</script>\n</head>`), 'utf8')
-    if (logo) copyFileSync(join(logoDir, logo), join(rcDir, logo))
     bakedBoardPaths.add('/board-cards/rooms/')
     // the popup behind a card = that mode's board offer, rooms from the board rows
     // some buildings (S39) only have per-bed board offers (…-rent-1bed) — borrow the
