@@ -59,6 +59,8 @@ The task table also lives in Sakchai's artifact "แผนยุบงานต�
 - `lead` = every seeker / owner contact. Replies are logged in `lead.aiReplies[]` with `finalText`, `channel`, `sentAs` and a `screenshot` of the sent message. No `party` until a real conversation.
 - **Seeker fields for demand → project matching (9 Dec 2026)**: every Facebook `findCondo` lead fills, whenever the post says them: `buildingsWanted` (projects in our list), `projectsNotListed` (names not in our list), `stationsWanted` (standard station list in `lead.ts`), `areaWanted` (their words only), `bedrooms`, `budgetMin` / `budgetMax` (+ `budget` = top figure), `leaseTermMonths`, `moveIn`, `specialNeeds`, `interestType`, `posterRole` (direct / agent), `postLanguage`, `postedAt`. Purpose: turn demand into the list of projects to search for stock. Full rule: Bot Rules › wording "Fill the seeker fields on EVERY seeker lead".
 
+- **Caption value line + "Worth it" (12 Dec 2026)**: owner units only for now. Price per sqm vs every peer in the same project still seen in the latest market round (any bed type, any floor); written only when ours is cheaper, never otherwise. Floors come from the internal dataset `unitSource.floorActual`; the caption says "N floors up/down", never the peer's floor, price or link. Proof (URL + screenshot) for each peer used goes in internal `unitSource.captionComps`. Full rule: Bot Rules › wording "Value line and Worth it section".
+
 ## 4. Where the code is
 
 - Schemas: `sanity-studio/schemas/unitProfile.ts`, `demandSource.ts`, `lead.ts`. Studio + schema deploy on push to master (`.github/workflows/studio-deploy.yml`).

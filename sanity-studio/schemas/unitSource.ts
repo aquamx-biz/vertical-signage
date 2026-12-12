@@ -121,6 +121,37 @@ export default defineType({
       }],
       options: { sortable: true },
     }),
+    defineField({
+      name: 'captionComps', title: 'Caption comparisons (Worth it evidence)', type: 'array',
+      description: 'Portal listings named in this unit\'s "Worth it" caption section, with proof captured when the post was made. '
+        + 'Only the listings actually used (Sakchai 12 Dec 2026). The caption promises details on request, and listings get deleted.',
+      of: [{
+        type: 'object',
+        name: 'captionComp',
+        fields: [
+          defineField({ name: 'intent', type: 'string', options: { list: ['rent', 'sale'] } }),
+          defineField({ name: 'compRefCode', title: 'Compared unit refCode', type: 'string' }),
+          defineField({ name: 'portal', type: 'string' }),
+          defineField({ name: 'url', type: 'url' }),
+          defineField({ name: 'bedType', type: 'string' }),
+          defineField({ name: 'sqm', type: 'number' }),
+          defineField({ name: 'floor', type: 'number' }),
+          defineField({ name: 'price', type: 'number' }),
+          defineField({ name: 'pricePerSqm', type: 'number' }),
+          defineField({ name: 'pctCheaper', title: '% we are cheaper per sqm', type: 'number' }),
+          defineField({ name: 'screenshot', type: 'image' }),
+          defineField({ name: 'capturedAt', type: 'datetime' }),
+          defineField({ name: 'captionLine', title: 'Caption text it supports', type: 'text', rows: 2 }),
+        ],
+        preview: {
+          select: { ref: 'compRefCode', portal: 'portal', price: 'price', floor: 'floor', at: 'capturedAt' },
+          prepare: ({ ref, portal, price, floor, at }) => ({
+            title: `${ref || '—'} · ${portal || ''} · ฿${(price ?? 0).toLocaleString()}`,
+            subtitle: `floor ${floor ?? '?'} · ${(at || '').slice(0, 10)}`,
+          }),
+        },
+      }],
+    }),
   ],
 
   preview: {
