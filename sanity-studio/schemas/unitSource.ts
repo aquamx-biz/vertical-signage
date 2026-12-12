@@ -16,6 +16,9 @@ export default defineType({
     defineField({ name: 'refCode', title: 'Ref Code', type: 'string', validation: R => R.required() }),
     defineField({ name: 'projectName', title: 'Project Name', type: 'string' }),
     defineField({ name: 'floorActual', title: 'Floor (ชั้นจริง)', type: 'number' }),
+    defineField({ name: 'floorLabel', title: 'Floor (as written)', type: 'string',
+      description: 'Floor exactly as the owner or listing wrote it, e.g. "12A". Use when it is not a plain number; '
+        + 'for counting floors, 12A is the floor right above 12.' }),
     ...(['rent', 'sale'] as const).map(li =>
       defineField({
         name: `${li}Listings`, title: li === 'rent' ? 'Listings เช่า' : 'Listings ขาย', type: 'array',
