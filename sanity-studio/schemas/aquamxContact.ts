@@ -22,6 +22,7 @@ export default defineType({
     { name: 'commercial', title: '3. Commercial defaults' },
     { name: 'signing',    title: '4. Signing' },
     { name: 'papers',     title: '5. Company papers' },
+    { name: 'brand',      title: '6. Brand (CI)' },
   ],
   fields: [
     // ── 2. Company — who we are on documents ───────────────────────────────
@@ -99,6 +100,32 @@ export default defineType({
       ], preview: { select: { title: 'label' } } }] }),
     defineField({ group: 'signing', name: 'signatureAnchors', title: 'Signing · Text that marks the lessee line', type: 'array', of: [{ type: 'string' }],
       description: 'The bot looks for these in the PDF to find where to sign (spaces ignored). Defaults to the two signatory names above — change only if the contract template prints something else.' }),
+
+    // ── 6. Brand (CI) — the one place covers, pages and documents take colours, logos and type from ──
+    defineField({ group: 'brand', name: 'brandColors', title: 'Brand · Colours', type: 'array',
+      description: 'The only colours the brand uses. Covers, web pages and documents read the hex from here instead of carrying their own.',
+      of: [{ type: 'object', fields: [
+        { name: 'name', title: 'Name', type: 'string', validation: (r: any) => r.required() },
+        { name: 'hex', title: 'Hex (e.g. #011D55)', type: 'string', validation: (r: any) => r.required().regex(/^#[0-9A-Fa-f]{6}$/) },
+        { name: 'usage', title: 'Where it is used', type: 'text', rows: 2 },
+      ], preview: { select: { title: 'name', subtitle: 'hex' } } }] }),
+    defineField({ group: 'brand', name: 'brandLogos', title: 'Brand · Logo files', type: 'array',
+      description: 'Transparent PNG cut-outs. Pick the one whose background matches where it goes.',
+      of: [{ type: 'object', fields: [
+        { name: 'label', title: 'Label', type: 'string', validation: (r: any) => r.required() },
+        { name: 'usage', title: 'Where it is used', type: 'text', rows: 2 },
+        { name: 'image', title: 'Image (transparent PNG)', type: 'image', validation: (r: any) => r.required() },
+      ], preview: { select: { title: 'label', subtitle: 'usage', media: 'image' } } }] }),
+    defineField({ group: 'brand', name: 'brandTagline', title: 'Brand · Tagline', type: 'string',
+      description: 'Always lowercase, like the brand name.' }),
+    defineField({ group: 'brand', name: 'brandFonts', title: 'Brand · Typefaces', type: 'array',
+      of: [{ type: 'object', fields: [
+        { name: 'role', title: 'Role', type: 'string', validation: (r: any) => r.required() },
+        { name: 'family', title: 'Typeface', type: 'string', validation: (r: any) => r.required() },
+        { name: 'note', title: 'How it is set', type: 'text', rows: 2 },
+      ], preview: { select: { title: 'role', subtitle: 'family' } } }] }),
+    defineField({ group: 'brand', name: 'brandRules', title: 'Brand · Rules', type: 'array', of: [{ type: 'text', rows: 2 }],
+      description: 'Short rules every cover, page and document follows.' }),
   ],
   preview: {
     select: { title: 'companyNameTh', subtitle: 'docPhone' },
