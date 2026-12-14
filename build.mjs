@@ -675,9 +675,13 @@ for (const project of projects) {
           hl: (c.highlights?.length ? c.highlights : (p.features ?? [])).filter(Boolean).slice(0, 3),
           photo: c.hero || ph[0], _since: String(p.onBoardFirstAt ?? '') })
       }
-      boardItems.set(`offer-board-${code}-${mode}`, picked.map(toItem))
+      /* เมนู เช่า/ขาย + popup หลังการ์ดห้อง = ห้องชุดเดียวกับการ์ดบนจอ (มีรูป + ยังไม่ปิดดีล)
+         ห้องไม่มีรูปไม่ขึ้นที่ไหนบนจอแล้ว (owner 2026-12-14 ทาง A) · ROOM_CARDS_OFF = แบบเดิมทั้งรายการ */
+      const menuPicks = ROOM_CARDS_OFF.has(code) ? picked
+        : picked.filter(p => roomPhotos(p).length && p.dealStage !== 'closed')
+      boardItems.set(`offer-board-${code}-${mode}`, menuPicks.map(toItem))
       const byBed = {}
-      for (const p of picked) (byBed[p.bedType] ??= []).push(p)
+      for (const p of menuPicks) (byBed[p.bedType] ??= []).push(p)
       for (const [bed, list] of Object.entries(byBed))
         boardItems.set(`offer-board-${code}-${mode}-${BED_SLUG[bed] ?? bed}`, list.map(toItem))
     }
@@ -839,6 +843,26 @@ for (const project of projects) {
   ;(playlist ?? []).forEach(useBoardItems)
   ;(rawProviders ?? []).forEach(p => (p.offers ?? []).forEach(useBoardItems))
   if (boardItemSwaps) console.log(`  board offers: รายการห้องใน popup จากบอร์ด ${boardItemSwaps} จุด`)
+  /* ทาง A (2026-12-14): offer บอร์ดที่ไม่เหลือห้องมีรูปเลย (เช่น เช่า 3 นอน) หรือไม่มีแถวบอร์ดให้
+     เติม (orderItems ใน offer = ของค้างเก่า) ออกจากเมนู · provider ที่ไม่เหลือ offer ออกด้วย
+     ไม่งั้นเมนูโชว์การ์ดผู้ให้บริการเปล่า ๆ */
+  if (roomCardsOn) {
+    let pruned = 0
+    for (const cat of Object.keys(providers)) {
+      providers[cat] = providers[cat].map(p => {
+        const offers = (p.offers ?? []).filter(o => {
+          const id = String(o?.offerId ?? '').replace(/^drafts\./, '')
+          if (!id.startsWith('offer-board-')) return true
+          const keep = boardItems.has(id) && boardItems.get(id).length > 0
+          if (!keep) pruned++
+          return keep
+        })
+        return offers.length === (p.offers ?? []).length ? p : { ...p, offers, _prunedAll: !offers.length }
+      }).filter(p => !p._prunedAll)
+      if (!providers[cat].length) delete providers[cat]
+    }
+    if (pruned) console.log(`  board offers: ถอดรายการห้องที่ไม่มีห้องมีรูปออกจากเมนู ${pruned} รายการ`)
+  }
   /* สไลด์ listing ad — สร้างตอน build จากสไลด์บอร์ดใบแรกของตึก (ยืมร้าน/ช่องทางติดต่อ) ไม่ต้องมี
      media/playlistItem ใน Sanity · วางไว้หน้าสไลด์บอร์ดใบนั้น · player อ่าน adModes → ปุ่มสองโหมด */
   if (adModes && Array.isArray(playlist)) {
