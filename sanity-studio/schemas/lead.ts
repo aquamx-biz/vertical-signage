@@ -203,6 +203,7 @@ export default defineType({
             { title: 'Handoff',   value: 'handoff' },
             { title: 'Team note', value: 'note'    },
             { title: 'Team reply (outside the bot)', value: 'reply' },
+            { title: 'Customer answer — no reply needed', value: 'noted' },
           ] } }),
           // Reply log — how we answered this person outside the LINE bot (Facebook comment, DM…).
           // One entry per message sent; filled for every reply so nothing lives only in a work log.
@@ -238,6 +239,7 @@ export default defineType({
             { title: 'Held',            value: 'held'   },
             { title: 'Auto-sent',       value: 'auto'   },
             { title: 'Handed to team',  value: 'handoff' },
+            { title: 'Noted, nothing to answer', value: 'noted' },
           ] } }),
           defineField({ name: 'finalText', title: 'Text sent / Note', type: 'text', rows: 3 }),
           defineField({ name: 'by',        title: 'By',        type: 'string' }),
