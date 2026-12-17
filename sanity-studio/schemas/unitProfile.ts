@@ -58,6 +58,29 @@ export default defineType({
     defineField({ name: 'ownerPetPolicy', title: 'Owner allows pets', type: 'string', initialValue: 'unknown',
       options: { list: [{ title: 'Allowed', value: 'allowed' }, { title: 'Not allowed', value: 'notAllowed' }, { title: 'Unknown', value: 'unknown' }], layout: 'radio', direction: 'horizontal' } }),
     defineField({ name: 'ownerPetNote', title: 'Owner pet note', type: 'string', description: 'e.g. "cat only, extra deposit" + source' }),
+    // Rent units: the listed price is for a 1-year lease. Owners are asked whether they accept shorter leases and at what rent,
+    // so seekers who want under 12 months can be matched (Sakchai 17 Dec 2026).
+    defineField({ name: 'shortLeasePolicy', title: 'Owner accepts leases under 1 year', type: 'string', initialValue: 'unknown',
+      hidden: ({ document }) => document?.intent === 'sale',
+      options: { list: [{ title: 'Yes', value: 'yes' }, { title: 'No (1 year only)', value: 'no' }, { title: 'Unknown (not asked / no answer)', value: 'unknown' }], layout: 'radio', direction: 'horizontal' } }),
+    defineField({ name: 'minLeaseMonths', title: 'Shortest lease accepted (months)', type: 'number',
+      hidden: ({ document }) => document?.intent === 'sale',
+      description: 'From the owner. Leave empty when unknown.', validation: R => R.min(1).max(12).integer() }),
+    defineField({
+      name: 'shortLeaseRates', title: 'Rent for shorter leases', type: 'array',
+      hidden: ({ document }) => document?.intent === 'sale',
+      description: 'One row per lease length the owner quoted, e.g. 6 months = 25,000/month.',
+      of: [{
+        type: 'object', name: 'leaseRate',
+        fields: [
+          defineField({ name: 'months', title: 'Lease length (months)', type: 'number', validation: R => R.required().min(1).max(12).integer() }),
+          defineField({ name: 'rentTHB', title: 'Rent ฿/month', type: 'number', validation: R => R.required().min(0) }),
+          defineField({ name: 'note', title: 'Note', type: 'string', description: 'Deposit or other terms the owner gave' }),
+          defineField({ name: 'askedAt', title: 'Owner answered on', type: 'date' }),
+        ],
+        preview: { select: { m: 'months', r: 'rentTHB' }, prepare: ({ m, r }) => ({ title: `${m} months · ฿${(r ?? 0).toLocaleString()}/month` }) },
+      }],
+    }),
     // The /condo search asks "When" (move-in month): a unit shows when this date is on or before the end of that month. Empty = available now.
     defineField({ name: 'availableFrom', title: 'Available from', type: 'date',
       description: 'The date the unit can be moved into (rent) or handed over (sale). Leave empty when it is available now.' }),
