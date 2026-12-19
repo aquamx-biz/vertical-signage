@@ -35,7 +35,7 @@
   .pl,.tx{position:absolute;inset:0;pointer-events:none}
   .pl div{position:absolute;border-radius:999px;background:var(--br);transition:opacity .6s linear}
   .pl div.o{background:rgba(5,6,8,.5);border:2px solid var(--br);box-sizing:border-box}
-  .tx span{position:absolute;left:0;top:0;white-space:pre;line-height:1;transform-origin:0 0;transition:transform 1.4s cubic-bezier(.45,0,.2,1),opacity .6s linear}
+  .tx span{position:absolute;left:0;top:0;white-space:pre;line-height:1;transform-origin:0 0;transition:transform 1.4s cubic-bezier(.45,0,.2,1),color 1.4s linear,opacity .6s linear}
   /* page layouts — measured only, never shown */
   .ms{position:absolute;inset:0;visibility:hidden}
   .ms i{font-style:normal;line-height:1}
@@ -55,7 +55,7 @@
   .ms .tap{position:absolute;top:calc(var(--H) * 1px - 479px);left:60px;right:60px;text-align:center;font-size:42px;font-weight:600}
   .ms .tth{margin-top:14px;font:500 36px 'IBM Plex Sans Thai',sans-serif}
   .ms .arr{margin-top:16px;font-size:60px;color:var(--br)}
-  .ms .oq{font-size:110px;font-weight:600;line-height:1.1}
+  .ms .oq{font-size:110px;font-weight:600;line-height:1.1;color:#D9935F}
   .ms .oth{font:500 52px 'IBM Plex Sans Thai',sans-serif}
 </style>
 </head>
@@ -157,6 +157,7 @@ function setText(s, glide) {
       el.style.fontSize = p.fs + 'px'; el.style.fontWeight = p.fw; el.style.fontFamily = p.ff; el.style.color = p.col
       tx.appendChild(el)
     }
+    el.style.color = p.col
     const k = p.fs / fs0
     el.style.transform = `translate(${p.x}px,${p.y}px)` + (k !== 1 ? ` scale(${k})` : '')
     if (m === null) { el.offsetWidth; el.style.transition = ''; setTimeout(() => el.style.opacity = 1, glide ? 750 : 200) }
