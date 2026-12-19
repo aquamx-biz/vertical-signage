@@ -14,7 +14,7 @@ anything below — extend what exists.
 | Scan02_Personal | The-ake Delon | daily 00:01 | Same, for the 2 private groups the page cannot join + Marketplace search. Moves to Aquamx Live once both groups approve it. |
 | Reply01_Page | Page aquamx | hourly :41 (reads inbound in even hours) | Comments as the page; reads page inbox, comments on our posts, IG. |
 | Reply02_Personal | The-ake Delon | even hours :46 | Follow-ups in chats that were already started on The-ake only (existing chats stay there). No new contacts from The-ake — see section 2a. |
-| Post01 | Page → Aquamx Live (new) | hourly :26 (posting 09:00–20:59) | (a) lists accepted units on the web + makes covers; (b) page posts: groups and Instagram, no caps — page feed and stories paused (Sakchai 10 Dec 2026: focus on groups + IG); (c) Marketplace as the **new Aquamx Live**: one trial listing first, more only once it is live. Personal-only groups paused. Ends each run with a token-usage line in its summary. |
+| Post01 | Aquamx Live (Marketplace, profile feed, group posts) + Page (share to page feed, Instagram, stories) | hourly :26 (posting 09:00–20:59) | (a) lists accepted units on the web + makes covers; (b) page posts: groups and Instagram, no caps — page feed and stories paused (Sakchai 10 Dec 2026: focus on groups + IG); (c) Marketplace as the **new Aquamx Live**: one trial listing first, more only once it is live. Personal-only groups paused. Ends each run with a token-usage line in its summary. |
 | Post02.1_SendLink_Page | Page aquamx | odd hours :56 | Sends the web link to owners who accepted in the page inbox. |
 | Post02.2_SendLink_Personal | The-ake Delon | even hours :56 | Sends the web link to owners who accepted in The-ake chats (stays on The-ake). |
 | Report01 | — | daily 21:37 | Daily Thai summary. |
@@ -28,7 +28,8 @@ The task table also lives in Sakchai's artifact "แผนยุบงานต�
 | Page aquamx (short tasks: Reply01, Post01, Post02.1) | 62dbca05-3a90-4b59-ab79-5ca5e7cbc8f4 | /aquamx.biz/ |
 | Scan — page aquamx, Scan01 only (Chrome profile "Scan", Facebook login The-ake Delon → page, Thai UI) | fe3e5eb2-f3d0-436e-8555-e9a49d146008 | /aquamx.biz/ |
 | The-ake Delon (personal, old) | c5238c64-ee4c-42ec-8984-a96a6df52ef0 | /akebangplad/ |
-| Aquamx Live (personal, new account opened 9 Dec 2026; Chrome profile "lovegood", Thai UI) | 758cbf4f-b3ad-4961-b726-f377e30badc7 | /lovegood.bra.1/ |
+| Aquamx Live (personal, new account opened 9 Dec 2026; Chrome profile "lovegood", Thai UI) — new deviceId after the 19 Dec 2026 restart | d790dd83-27a8-4e49-b3db-8ee558a48b51 | /lovegood.bra.1/ |
+| Aquamx Live — deviceId before the 19 Dec 2026 restart, do not use | 758cbf4f-b3ad-4961-b726-f377e30badc7 | — |
 | Aquamx Live (old, closed by Facebook 26 Nov 2026) — do not use | 6a92bf02-2f2f-4197-bd66-74d91b8a1415 | — |
 
 - Never switch Facebook profiles inside a Chrome; use the Chrome already logged in.
