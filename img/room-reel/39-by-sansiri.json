@@ -1,0 +1,110 @@
+{
+ "_note": "Lobby room reel copy for 39 by Sansiri (canary, 19 Dec 2026). Photos = fixed set (fbInfographic fix-pNN). Price comes from Sanity at build time.",
+ "groups": {
+  "rent": {
+   "q": "Looking to rent?",
+   "qth": "หาห้องเช่าในตึกนี้อยู่ไหม"
+  },
+  "sale": {
+   "q": "Looking to buy?",
+   "qth": "หาซื้อห้องในตึกนี้อยู่ไหม"
+  }
+ },
+ "units": [
+  {
+   "ref": "39BS-U128",
+   "mode": "rent",
+   "facts": [
+    "2 Bed",
+    "2 Bath",
+    "80.81 sqm",
+    "Floor 26"
+   ],
+   "th": "ให้เช่า 2 ห้องนอน ชั้น 26 ห้องมุม",
+   "scenes": [
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/dd81f7015651887c83a30b5515544b62e53392e5-1440x1920.jpg",
+     "head": "Corner 2-bed|with a skyline view"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/5a73b904e8b8abaec518ce6ef6f46fda3cece863-1440x1920.jpg",
+     "head": "Windows on two sides",
+     "chip": "Living room · ห้องรับแขก"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/c29a9eddb96ec186e4a4535d01f51573a06d0de3-1440x1920.jpg",
+     "head": "A bathtub with|a city view",
+     "chip": "Bathroom · ห้องน้ำ"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/c5479bac0fd3284222780c8dcaa139c1f76d1862-1440x1920.jpg",
+     "head": "Wake up to|the skyline",
+     "chip": "Bedroom · ห้องนอน"
+    }
+   ]
+  },
+  {
+   "ref": "39BS-U224",
+   "mode": "rent",
+   "facts": [
+    "1 Bed",
+    "1 Bath",
+    "52.39 sqm",
+    "Floor 26"
+   ],
+   "th": "ให้เช่า 1 ห้องนอน ชั้น 26 ห้องมุม",
+   "scenes": [
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/1968d9eaa20d7a69a55ab8630b5daa9b9c744427-1440x1920.jpg",
+     "head": "Private corner 1-bed|on the 26th floor"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/ef364a9a9588bbc9c22c2c7a337a54689438cf84-1440x1920.jpg",
+     "head": "Floor-to-ceiling|windows",
+     "chip": "Bedroom · ห้องนอน"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/0683a25d8dc128410df738ecb1dcc77f51495c97-1440x1920.jpg",
+     "head": "A bathtub of|your own",
+     "chip": "Bathroom · ห้องน้ำ"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/59299bf94ae016d20dcbc6d895a45f7b9439a766-1440x1920.jpg",
+     "head": "Cook at home",
+     "chip": "Kitchen · ห้องครัว"
+    }
+   ]
+  },
+  {
+   "ref": "39BS-U217",
+   "mode": "rent",
+   "facts": [
+    "2 Bed",
+    "2 Bath",
+    "88 sqm"
+   ],
+   "th": "ให้เช่า 2 ห้องนอน ตกแต่งพร้อมอยู่",
+   "scenes": [
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/189d3a23323871f668950491e2284b5301ae40bd-1920x1440.jpg",
+     "head": "Light-filled 2-bed|with a styled living room"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/643a81b25688af7dcd3a896e0e33483bfbe62ae3-1920x1440.jpg",
+     "head": "Styled and ready|to move in",
+     "chip": "Kitchen · ห้องครัว"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/10752237ea532e5646c130cc88607b0451bbdfa7-1920x1440.jpg",
+     "head": "A calm, bright|bedroom",
+     "chip": "Bedroom · ห้องนอน"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/5b933b4e839fd7eb935caaed3479ccbb6a3b519e-1440x1920.jpg",
+     "head": "Unwind in|the bathtub",
+     "chip": "Bathroom · ห้องน้ำ"
+    }
+   ]
+  }
+ ]
+}

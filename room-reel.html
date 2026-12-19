@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rooms</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<!--
+  Room reel — baked by build.mjs to /board-cards/rooms/ for buildings in REEL_ON
+  (window.__BOARD__), in place of room-cards.html. Same postMessage contract as
+  room-cards (aq-board-hit / aq-room-step / aq-board-hold), so the player's
+  "ดูรูปเพิ่ม" CTA and swipes work unchanged.
+  Per building: "Looking to rent?" → each rent unit (summary page, 3 photo pages,
+  price card, fade to black) → "Looking to buy?" → sale units. Within one unit the
+  top headline's letters glide into the next headline; everything else fades in
+  place. Photos are the fixed (straightened) set, sized by the CDN to the stage.
+  Kiosk GPU rules (CLAUDE.md): two photo layers only, a leaving layer ends at
+  opacity 0 + visibility hidden, no filter / backdrop-filter / will-change.
+  ?still=1 (or __BOARD__.still) → photos do not pan (fallback if a box can't).
+-->
+<style>
+  html,body{margin:0;height:100%;background:#050608;overflow:hidden}
+  body{font-family:'Prompt','IBM Plex Sans Thai',sans-serif;color:#fff;--br:#C9864C}
+  #st{position:absolute;left:0;top:0;width:1080px;transform-origin:0 0;overflow:hidden;background:#050608}
+  .ph{position:absolute;top:0;left:0;width:1280px;height:100%;object-fit:cover;opacity:0;visibility:hidden;transition:opacity .9s linear,visibility 0s linear .9s}
+  .ph.on{opacity:1;visibility:visible;transition:opacity .9s linear,visibility 0s}
+  .scr{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,6,8,.7) 0%,rgba(5,6,8,.35) 22%,rgba(5,6,8,0) 34%,rgba(5,6,8,0) 66%,rgba(5,6,8,.55) 86%,rgba(5,6,8,.7) 100%)}
+  #st.first .scr{background:linear-gradient(180deg,rgba(5,6,8,.7) 0%,rgba(5,6,8,.35) 22%,rgba(5,6,8,0) 34%,rgba(5,6,8,0) 48%,rgba(5,6,8,.75) 66%,rgba(5,6,8,.85) 100%)}
+  .end{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .9s,visibility 0s .9s}
+  .end.on{opacity:1;visibility:visible;transition:opacity .9s,visibility 0s}
+  .ebg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .end::after{content:"";position:absolute;inset:0;background:rgba(5,6,8,.45)}
+  .elg{position:absolute;z-index:1;top:calc(var(--H) * 1px - 1340px);left:50%;width:240px;margin-left:-120px}
+  .pl,.tx{position:absolute;inset:0;pointer-events:none}
+  .pl div{position:absolute;border-radius:999px;background:var(--br);transition:opacity .6s linear}
+  .pl div.o{background:rgba(5,6,8,.5);border:2px solid var(--br);box-sizing:border-box}
+  .tx span{position:absolute;left:0;top:0;white-space:pre;line-height:1;transform-origin:0 0;transition:transform 1.4s cubic-bezier(.45,0,.2,1),opacity .6s linear}
+  /* page layouts — measured only, never shown */
+  .ms{position:absolute;inset:0;visibility:hidden}
+  .ms i{font-style:normal;line-height:1}
+  .ms .hd{position:absolute;left:60px;right:60px;top:220px;text-align:center;font-weight:600;font-size:70px;line-height:1.18}
+  .ms .tag{position:absolute;top:140px;left:0;right:0;text-align:center}
+  .ms .sum{position:absolute;left:60px;right:60px;top:calc(var(--H) * 1px - 709px);text-align:center}
+  .ms .sp{font-size:84px;font-weight:600;line-height:1.2}
+  .ms .sf{margin-top:18px;display:flex;justify-content:center;flex-wrap:wrap;gap:14px}
+  .ms .sth{margin-top:26px;font:500 38px 'IBM Plex Sans Thai',sans-serif}
+  .ms .chip{position:absolute;top:calc(var(--H) * 1px - 349px);left:0;right:0;text-align:center}
+  .ms b{display:inline-block;padding:14px 32px;font-size:36px;font-weight:500;border-radius:999px;line-height:1.2}
+  .ms b.o{font-size:32px;font-weight:400;padding:8px 26px}
+  .ms .ein{position:absolute;left:0;right:0;top:0;height:calc(var(--H) * 1px - 300px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;padding:300px 60px 0;box-sizing:border-box}
+  .ms .pr{font-size:88px;font-weight:600;line-height:1.2}
+  .ms .fx{font-size:42px}
+  .ms .fth{font:500 38px 'IBM Plex Sans Thai',sans-serif}
+  .ms .tap{position:absolute;top:calc(var(--H) * 1px - 479px);left:60px;right:60px;text-align:center;font-size:42px;font-weight:600}
+  .ms .tth{margin-top:14px;font:500 36px 'IBM Plex Sans Thai',sans-serif}
+  .ms .arr{margin-top:16px;font-size:60px;color:var(--br)}
+  .ms .oq{font-size:110px;font-weight:600;line-height:1.1}
+  .ms .oth{font:500 52px 'IBM Plex Sans Thai',sans-serif}
+</style>
+</head>
+<body>
+<div id="st">
+  <img class="ph" id="la" alt=""><img class="ph" id="lb" alt="">
+  <div class="scr"></div>
+  <div class="end" id="end"><img class="ebg" id="ebg" alt=""><img class="elg" id="elg" alt="" hidden></div>
+  <div class="pl" id="pl"></div>
+  <div class="tx" id="tx"></div>
+  <div class="ms" id="ms"></div>
+</div>
+<script>
+{
+const DATA = window.__BOARD__ || { groups: [] }
+const q = new URLSearchParams(location.search)
+const STILL = q.get('still') === '1' || !!DATA.still
+const $ = i => document.getElementById(i)
+const st = $('st'), la = $('la'), lb = $('lb'), end = $('end'), tx = $('tx'), pl = $('pl'), ms = $('ms')
+
+/* the stage is drawn in 1080-wide units; height follows the iframe */
+let SC = 1, H = 1709
+function fit() {
+  SC = (innerWidth || 1080) / 1080
+  H = Math.round((innerHeight || 1709) / SC)
+  st.style.height = H + 'px'
+  st.style.setProperty('--H', H)
+  st.style.transform = SC === 1 ? '' : `scale(${SC})`
+}
+fit()
+const sized = (u, w, h, extra) => !u ? '' : /cdn\.sanity\.io/.test(u)
+  ? `${u.split('?')[0]}?w=${w}&h=${h}&fit=crop&auto=format${extra || ''}` : u
+if (DATA.logo) { $('elg').src = DATA.logo; $('elg').hidden = false }
+
+/* timeline */
+const fmt = (u) => u.mode === 'sale' ? Number(u.price).toLocaleString('en-US') + ' THB'
+  : Number(u.price).toLocaleString('en-US') + ' THB / month'
+const S = []
+;(DATA.groups || []).forEach((g, gi) => {
+  if (!g.units || !g.units.length) return
+  if (S.length) S.push({ t: 'black', dur: 1800 })
+  S.push({ t: 'open', q: g.q, qth: g.qth, bg: g.units[0].scenes[0].photo, dur: 4500, u0: g.units[0] })
+  g.units.forEach((u, n) => {
+    if (n > 0) S.push({ t: 'black', dur: 1800, u0: u })
+    u.scenes.forEach((sc, i) => S.push({ t: 'ph', src: sc.photo, head: sc.head, chip: sc.chip, u, first: i === 0, next: i === 0 && n > 0, dur: i === 0 ? 6000 : 4200 }))
+    S.push({ t: 'end', bg: u.scenes[0].photo, u, dur: 5000 })
+  })
+})
+
+/* text pages, measured then glided */
+const esc = c => c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : c
+const seg = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('th', { granularity: 'grapheme' }) : null
+const gr = t => seg ? [...seg.segment(t)].map(x => x.segment) : [...t]
+const w = t => gr(String(t || '')).map(c => `<i>${esc(c)}</i>`).join('')
+const lines = t => String(t || '').split('|').map(l => `<div>${w(l)}</div>`).join('')
+function page(s) {
+  if (s.t === 'open') return `<div class="ein"><div class="oq">${w(s.q)}</div><div class="oth">${w(s.qth)}</div></div>`
+  if (s.t === 'end') return `<div class="ein"><div class="pr">${w(fmt(s.u))}</div><div class="fx">${w(s.u.facts.join(' | '))}</div><div class="fth">${w(s.u.th)}</div></div>`
+    + `<div class="tap"><div>${w('Interested? Tap the button below')}</div><div class="tth">${w('สนใจ ดูรูปและรายละเอียดทั้งหมด แตะปุ่มด้านล่าง')}</div><div class="arr">${w('↓')}</div></div>`
+  if (s.t === 'black') return ''
+  let h = `<div class="hd">${lines(s.head)}</div>`
+  if (s.next) h += `<div class="tag"><b class="o">${w('Next unit · ห้องถัดไป')}</b></div>`
+  if (s.first) h += `<div class="sum"><div class="sp">${w(fmt(s.u))}</div><div class="sf">${s.u.facts.map(f => `<b>${w(f)}</b>`).join('')}</div><div class="sth">${w(s.u.th)}</div></div>`
+  else if (s.chip) h += `<div class="chip"><b>${w(s.chip)}</b></div>`
+  return h
+}
+function measure(s) {
+  ms.innerHTML = page(s)
+  const base = st.getBoundingClientRect(), out = [], box = []
+  ms.querySelectorAll('i').forEach(e => {
+    const c = e.textContent; if (c === ' ') return
+    const r = e.getBoundingClientRect(), cs = getComputedStyle(e)
+    out.push({ c, g: e.closest('.hd,.oq') ? 'h' : 'o', x: (r.left - base.left) / SC, y: (r.top - base.top) / SC,
+      fs: parseFloat(cs.fontSize), fw: cs.fontWeight, ff: cs.fontFamily, col: cs.color })
+  })
+  ms.querySelectorAll('b').forEach(e => {
+    const r = e.getBoundingClientRect()
+    box.push({ x: (r.left - base.left) / SC, y: (r.top - base.top) / SC, w: r.width / SC, h: r.height / SC, o: e.classList.contains('o') })
+  })
+  ms.innerHTML = ''
+  return { out, box }
+}
+let chars = [], pills = []
+function setText(s, glide) {
+  const { out, box } = measure(s), old = chars, used = new Set()
+  chars = []
+  out.forEach((p, i) => {
+    let m = null
+    if (glide && p.g === 'h') {
+      let best = 1e9
+      old.forEach((o, j) => { if (used.has(j) || o.g !== 'h' || o.c !== p.c) return
+        const d = Math.abs(j / Math.max(old.length, 1) - i / out.length); if (d < best) { best = d; m = j } })
+    }
+    let el, fs0
+    if (m !== null) { used.add(m); el = old[m].el; fs0 = old[m].fs0 }
+    else {
+      el = document.createElement('span'); el.textContent = p.c; fs0 = p.fs
+      el.style.transition = 'none'; el.style.opacity = 0
+      el.style.fontSize = p.fs + 'px'; el.style.fontWeight = p.fw; el.style.fontFamily = p.ff; el.style.color = p.col
+      tx.appendChild(el)
+    }
+    const k = p.fs / fs0
+    el.style.transform = `translate(${p.x}px,${p.y}px)` + (k !== 1 ? ` scale(${k})` : '')
+    if (m === null) { el.offsetWidth; el.style.transition = ''; setTimeout(() => el.style.opacity = 1, glide ? 750 : 200) }
+    chars.push({ c: p.c, g: p.g, el, fs0 })
+  })
+  old.forEach((o, j) => { if (!used.has(j)) { o.el.style.opacity = 0; setTimeout(() => o.el.remove(), 650) } })
+  pills.forEach(d => { d.style.opacity = 0; setTimeout(() => d.remove(), 650) }); pills = []
+  box.forEach(b => {
+    const d = document.createElement('div'); if (b.o) d.className = 'o'
+    Object.assign(d.style, { left: b.x + 'px', top: b.y + 'px', width: b.w + 'px', height: b.h + 'px', opacity: 0 })
+    pl.appendChild(d); pills.push(d); setTimeout(() => d.style.opacity = 1, glide ? 900 : 300)
+  })
+}
+
+/* photos: two layers only */
+let front = la, back = lb
+const PW = 1280
+function pan(img, dur) {
+  img.getAnimations().forEach(a => a.cancel())
+  if (STILL) return
+  img.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${1080 - PW}px)` }], { duration: dur + 900, easing: 'linear', fill: 'forwards' })
+}
+function hidePhotos(i) { setTimeout(() => { if (cur === i) { front.classList.remove('on'); back.classList.remove('on') } }, 950) }
+let warm = null
+function preload(i) {
+  for (let k = i + 1; k < S.length; k++) if (S[k].t === 'ph') { warm = new Image(); warm.src = sized(S[k].src, PW, H); return }
+}
+
+let cur = -1, timer = null
+window.__boardHold = false
+function show(i) {
+  const prev = S[cur]; cur = i; const s = S[i]
+  const glide = !!(prev && s.u && (prev.u === s.u || prev.t === 'open'))
+  if (s.t === 'black') {
+    end.classList.remove('on'); front.classList.remove('on'); back.classList.remove('on'); setText(s, false)
+  } else if (s.t === 'end' || s.t === 'open') {
+    $('ebg').src = sized(s.bg, 540, Math.round(H / 2), '&blur=40')
+    end.classList.add('on'); hidePhotos(i); setText(s, glide)
+  } else {
+    const nx = back
+    nx.onload = () => { if (cur !== i) return; pan(nx, s.dur); nx.classList.add('on'); front.classList.remove('on'); [front, back] = [nx, front] }
+    nx.src = sized(s.src, PW, H)
+    end.classList.remove('on'); st.classList.toggle('first', !!s.first); setText(s, glide)
+  }
+  preload(i)
+  arm(s.dur)
+}
+function arm(ms) {
+  clearTimeout(timer)
+  timer = setTimeout(() => { if (window.__boardHold) return arm(1000); show((cur + 1) % S.length) }, ms)
+}
+const unitAt = i => { for (let k = i; k < S.length; k++) if (S[k].u || S[k].u0) return S[k].u || S[k].u0; return null }
+function startOf(u) { return S.findIndex(s => s.u === u && s.first) }
+
+const go = () => { if (S.length) show(0) }
+document.fonts && document.fonts.ready ? document.fonts.ready.then(go) : go()
+
+/* player contract (same as room-cards.html) */
+const TAP = !!DATA.tap
+const units = S.filter(s => s.first).map(s => s.u)
+window.addEventListener('message', e => {
+  if (e.source !== window.parent) return
+  const m = e.data || {}
+  const reply = o => e.source.postMessage(o, e.origin && e.origin !== 'null' ? e.origin : '*')
+  if (m.type === 'aq-board-hit') {
+    const u = TAP && unitAt(Math.max(cur, 0))
+    reply({ type: 'aq-board-hit-result', id: m.id, tap: TAP, ref: u ? u.ref : null, mode: u ? u.mode : null, taken: false, photos: !!u })
+  } else if (m.type === 'aq-room-step') {
+    const u = unitAt(Math.max(cur, 0)), at = units.indexOf(u), n = at + (m.dir > 0 ? 1 : -1)
+    const moved = !window.__boardHold && at >= 0 && n >= 0 && n < units.length
+    if (moved) show(startOf(units[n]))
+    reply({ type: 'aq-room-step-result', id: m.id, moved })
+  } else if (m.type === 'aq-board-hold') {
+    window.__boardHold = !!m.hold
+    document.getAnimations().forEach(a => window.__boardHold ? a.pause() : a.play())
+  }
+})
+addEventListener('resize', () => { fit() })
+}
+</script>
+</body>
+</html>
