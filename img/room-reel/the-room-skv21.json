@@ -1,0 +1,111 @@
+{
+ "_note": "Lobby room reel copy for The Room Sukhumvit 21 (19 Dec 2026). Photos = fixed set (fbInfographic fix-pNN). Price comes from Sanity at build time.",
+ "groups": {
+  "rent": {
+   "q": "Looking to rent?",
+   "qth": "หาห้องเช่าในตึกนี้อยู่ไหม"
+  },
+  "sale": {
+   "q": "Looking to buy?",
+   "qth": "หาซื้อห้องในตึกนี้อยู่ไหม"
+  }
+ },
+ "units": [
+  {
+   "ref": "RM21-U095",
+   "mode": "rent",
+   "facts": [
+    "2 Bed",
+    "3 Bath",
+    "117 sqm",
+    "Floor 6"
+   ],
+   "th": "ให้เช่า 2 ห้องนอน 3 ห้องน้ำ 117 ตร.ม.",
+   "scenes": [
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/9903de55ec60c14439905e9b07ffc6dd14656c1a-1920x1440.jpg",
+     "head": "Spacious 2-bed,|117 sqm"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/4513d65a498a2412212f64d0a91b0c409994d2b9-1920x1440.jpg",
+     "head": "A dining table|for four",
+     "chip": "Dining · มุมทานอาหาร"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/724ff50e532d38e841fa7ae1b7e9b111c1fa7e45-1920x1440.jpg",
+     "head": "A sleek kitchen|behind glass",
+     "chip": "Kitchen · ห้องครัว"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/dfdf82604f2b976937dd6cf92111d2a87c36aab5-1920x1440.jpg",
+     "head": "A plush|main bedroom",
+     "chip": "Bedroom · ห้องนอน"
+    }
+   ]
+  },
+  {
+   "ref": "RM21-U205",
+   "mode": "rent",
+   "facts": [
+    "1 Bed",
+    "1 Bath",
+    "53.7 sqm",
+    "Floor 15"
+   ],
+   "th": "ให้เช่า 1 ห้องนอน ชั้น 15 ห้องกว้าง",
+   "scenes": [
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/3de4ddc2d21fad63d9a8a2c2a4aaea1006180fd3-1108x1477.jpg",
+     "head": "Roomy 1-bed,|53.7 sqm"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/214eb12856f7169763dcd504b5f4057b3de59a09-1477x1108.jpg",
+     "head": "Floor-to-ceiling|bedroom windows",
+     "chip": "Bedroom · ห้องนอน"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/c445b252d08951483b069a5c6e8b59ea1c26aa9f-1108x1477.jpg",
+     "head": "A dining nook|by the kitchen",
+     "chip": "Dining · มุมทานอาหาร"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/88f06ace1c144d17263f505ae23f3807cbf20b94-850x1138.jpg",
+     "head": "A green view|from floor 15",
+     "chip": "View · วิว"
+    }
+   ]
+  },
+  {
+   "ref": "RM21-U206",
+   "mode": "rent",
+   "facts": [
+    "Studio",
+    "1 Bath",
+    "37 sqm",
+    "Floor 12"
+   ],
+   "th": "ให้เช่า ห้องสตูดิโอ ชั้น 12 เฟอร์ครบ",
+   "scenes": [
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/53e172562b8c164228d3e3173dc695040a96cbfb-1478x1108.jpg",
+     "head": "Bright, furnished studio|on the 12th floor"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/2953fa9ea7c9e1bb1cf4d2592e3f10affc143b8b-1108x1478.jpg",
+     "head": "A kitchen with|a built-in oven",
+     "chip": "Kitchen · ห้องครัว"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/4a15e0e5b1d3f40879bf396784f93c63bd1b170b-1108x1478.jpg",
+     "head": "A rain shower,|warm lights",
+     "chip": "Bathroom · ห้องน้ำ"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/d58e455da989e5db3fc7e0acbe67a5e702bff519-1108x1478.jpg",
+     "head": "A green view|over the city",
+     "chip": "View · วิว"
+    }
+   ]
+  }
+ ]
+}

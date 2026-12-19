@@ -1,0 +1,269 @@
+{
+ "_note": "Lobby room reel copy for Noble BE19 (19 Dec 2026). Photos = fixed set (fbInfographic fix-pNN) where one exists. Price comes from Sanity at build time.",
+ "groups": {
+  "rent": {
+   "q": "Looking to rent?",
+   "qth": "หาห้องเช่าในตึกนี้อยู่ไหม"
+  },
+  "sale": {
+   "q": "Looking to buy?",
+   "qth": "หาซื้อห้องในตึกนี้อยู่ไหม"
+  }
+ },
+ "units": [
+  {
+   "ref": "NBL-U221",
+   "mode": "rent",
+   "facts": [
+    "2 Bed",
+    "2 Bath",
+    "74 sqm",
+    "Floor 30"
+   ],
+   "th": "ให้เช่า 2 ห้องนอน 2 ห้องน้ำ ชั้น 30",
+   "scenes": [
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/b4754faaafaebbc18ba67f22d8a1878ee740741e-1920x1280.jpg",
+     "head": "Big 2-bed|on the 30th floor"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/b83f2c7f1ecc3f9d6b1d52ba5470b9fdb81a9455-1920x1280.jpg",
+     "head": "A sofa built|for lazy Sundays",
+     "chip": "Living room · ห้องรับแขก"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/d40a42d6d7de20106afb6b71844d56d3ad1b1cb0-1440x1920.jpg",
+     "head": "A marble island|for slow breakfasts",
+     "chip": "Kitchen · ห้องครัว"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/ffffaffc0443252efd1a8166efc2303fd4132c03-1920x1280.jpg",
+     "head": "Dinner for four|by the window",
+     "chip": "Dining · มุมทานอาหาร"
+    }
+   ]
+  },
+  {
+   "ref": "NBL-U397",
+   "mode": "rent",
+   "facts": [
+    "1 Bed",
+    "1 Bath",
+    "35 sqm",
+    "Floor 14"
+   ],
+   "th": "ให้เช่า 1 ห้องนอน ชั้น 14 พร้อมเข้าอยู่",
+   "scenes": [
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/78dd136ea77d0161b9563ca02bdbd1154951f4ae-1920x1440.jpg",
+     "head": "Modern 1-bed|with a city view"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/34e6d36243bd755f82c906dd32eb039748d3e012-1920x1440.jpg",
+     "head": "A calm,|tailored bedroom",
+     "chip": "Bedroom · ห้องนอน"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/96c15933b15833d35600c5d5ceada41f5b5fa5bc-1920x1440.jpg",
+     "head": "Washer right|in the unit",
+     "chip": "Kitchen · ห้องครัว"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/a62fe417045d2d06fec30b9ddc56405d5003e0ba-1920x1440.jpg",
+     "head": "A marble-clad|walk-in shower",
+     "chip": "Bathroom · ห้องน้ำ"
+    }
+   ]
+  },
+  {
+   "ref": "NBL-U029",
+   "mode": "rent",
+   "facts": [
+    "1 Bed",
+    "1 Bath",
+    "34 sqm",
+    "Floor 29"
+   ],
+   "th": "ให้เช่า 1 ห้องนอน ชั้น 29 เฟอร์ครบ",
+   "scenes": [
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/e23d35eb6ff8c4687091d171766c06bdda00d011-1440x1920.jpg",
+     "head": "Warm, furnished 1-bed|on the 29th floor"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/b6864a5a62dccb95a0841a7a9d748a7f46925807-1440x1920.jpg",
+     "head": "Soft linens,|bright mornings",
+     "chip": "Bedroom · ห้องนอน"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/452f89c02ef5274279158ff4d3023d78bce081e9-1440x1920.jpg",
+     "head": "A kitchen with|its own washer",
+     "chip": "Kitchen · ห้องครัว"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/e9518ff3f1c34094a69e7d3826b41ba26da45d45-1440x1920.jpg",
+     "head": "A marble|bathroom",
+     "chip": "Bathroom · ห้องน้ำ"
+    }
+   ]
+  },
+  {
+   "ref": "NBL-U400",
+   "mode": "rent",
+   "facts": [
+    "1 Bed",
+    "1 Bath",
+    "35 sqm",
+    "Floor 43"
+   ],
+   "th": "ให้เช่า 1 ห้องนอน ชั้น 43 วิวเมือง",
+   "scenes": [
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/08dd4452e1a43e3aafee561269718a75c9019cc5-1108x1478.jpg",
+     "head": "Bright 1-bed|on the 43rd floor"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/2bed66f7aa3cf058c6c7d47aad5a5dcbeffc85f0-1108x1478.jpg",
+     "head": "A quiet|bedroom retreat",
+     "chip": "Bedroom · ห้องนอน"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/2edec5c8b7f729efb8a665800a8cd77ee45a4d81-1062x1540.jpg",
+     "head": "Washer and fridge|built in",
+     "chip": "Kitchen · ห้องครัว"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/806a0f262a70250390c876e9c7f46778c990120f-1108x1478.jpg",
+     "head": "City lights|from floor 43",
+     "chip": "View · วิว"
+    }
+   ]
+  },
+  {
+   "ref": "NBL-U402",
+   "mode": "rent",
+   "facts": [
+    "1 Bed",
+    "1 Bath",
+    "34 sqm",
+    "Floor 18"
+   ],
+   "th": "ให้เช่า 1 ห้องนอน ชั้น 18 วิวเปิดโล่ง",
+   "scenes": [
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/c4c0f9d8e5910471ef87b59cdf4c6038cd536851-1477x1108.jpg",
+     "head": "Bright 1-bed|with an open city view"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/e564bb7636a3eb82ec738576ef1ea7d793ce5e67-1477x1108.jpg",
+     "head": "Floor-to-ceiling|bedroom windows",
+     "chip": "Bedroom · ห้องนอน"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/83465a99313054a7c9e1e85587c0e2acaeeedcce-1477x1108.jpg",
+     "head": "Washer right|in the unit",
+     "chip": "Kitchen · ห้องครัว"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/5115695a05f8884ed60cfed52bb4c0aec34208ff-1477x1108.jpg",
+     "head": "Wide-open views|from floor 18",
+     "chip": "View · วิว"
+    }
+   ]
+  },
+  {
+   "ref": "NBL-U399",
+   "mode": "rent",
+   "facts": [
+    "2 Bed",
+    "2 Bath",
+    "67 sqm"
+   ],
+   "th": "ให้เช่า 2 ห้องนอน 2 ห้องน้ำ พร้อมเข้าอยู่",
+   "scenes": [
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/6702c69f59a9614ba144b5be912275d432e80987-1080x1440.jpg",
+     "head": "Two bedrooms,|ready to move in"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/bc57195cb65f55b0d853d677f7c3b94e7ce1edc5-1349x1075.jpg",
+     "head": "A bright,|easy living room",
+     "chip": "Living room · ห้องรับแขก"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/49d2615f299104bd3bb43284fa1d3a67d11cdfcf-1440x1080.jpg",
+     "head": "A plush|main bedroom",
+     "chip": "Bedroom · ห้องนอน"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/747fc2ed1a26538575c03c467c4e8b79be6b19c3-1080x1440.jpg",
+     "head": "Marble bathrooms,|two of them",
+     "chip": "Bathroom · ห้องน้ำ"
+    }
+   ]
+  },
+  {
+   "ref": "NBL-U219",
+   "mode": "sale",
+   "facts": [
+    "2 Bed",
+    "73 sqm",
+    "Floor 39"
+   ],
+   "th": "ขาย 2 ห้องนอน ชั้น 39 วิว 3 ด้าน",
+   "scenes": [
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/52cf09b55b9f8221d3a6f54fea510b643fd83696-1567x1044.jpg",
+     "head": "Panoramic views|on the 39th floor"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/e3dec84380583c27b1519b79cf1ab1f4fdc84a15-2364x1773.jpg",
+     "head": "A long table|for hosting",
+     "chip": "Dining · มุมทานอาหาร"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/e3054b91ecb48d696d13c5ca4be242803ec0e5dc-1330x1773.jpg",
+     "head": "Wake up above|the city",
+     "chip": "Bedroom · ห้องนอน"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/fb7fee076ec6f70dd258b58a51e06c175f762046-1330x1773.jpg",
+     "head": "A marble|bathroom",
+     "chip": "Bathroom · ห้องน้ำ"
+    }
+   ]
+  },
+  {
+   "ref": "NBL-U350",
+   "mode": "sale",
+   "facts": [
+    "1 Bed",
+    "1 Bath",
+    "34 sqm",
+    "Floor 31"
+   ],
+   "th": "ขาย 1 ห้องนอน ชั้น 31 มีผู้เช่าอยู่แล้ว",
+   "scenes": [
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/385db3a1c8c2d4f00cd8d1c2f8c97bbdb426c9b9-1440x1920.jpg",
+     "head": "Sold with a tenant,|income from day one"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/37ade0246fb3ccc53ae86568a068fe747035707e-1108x1477.jpg",
+     "head": "Wake up to|the skyline",
+     "chip": "Bedroom · ห้องนอน"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/a75ce479fbfeb6598a252569ef584fcaf1d0a03d-1108x1477.jpg",
+     "head": "A table for two",
+     "chip": "Dining · มุมทานอาหาร"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/e2b9b21036dc260dfa6642439dd11085833318a7-1108x1477.jpg",
+     "head": "A marble|bathroom",
+     "chip": "Bathroom · ห้องน้ำ"
+    }
+   ]
+  }
+ ]
+}

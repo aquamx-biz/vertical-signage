@@ -165,7 +165,7 @@ const roomCardsTemplate = readFileSync(join(__dirname, 'room-cards.html'), 'utf8
    photos) lives in img/room-reel/<code>.json, price from Sanity. Rooms not in the file
    (or no longer on the board) are left out. Rollback = drop the code from REEL_ON and
    rebuild → the room cards come back. Timing must match room-reel.html. */
-const REEL_ON = new Set(['39-by-sansiri', 'lumpini-24'])
+const REEL_ON = new Set(['39-by-sansiri', 'lumpini-24', 'noble-be19', 'the-room-skv21'])
 const reelTemplate = readFileSync(join(__dirname, 'room-reel.html'), 'utf8')
 const reelCopy = code => {
   const f = join(__dirname, 'img', 'room-reel', `${code}.json`)
