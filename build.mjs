@@ -159,6 +159,18 @@ const BOARD_AD_OFF = new Set([])
 const ROOM_CARDS_OFF = new Set([])
 const ROOM_SECONDS = 7           // per card — must match PER_ROOM_MS in room-cards.html
 const roomCardsTemplate = readFileSync(join(__dirname, 'room-cards.html'), 'utf8')
+/* Room reel (room-reel.html → same /board-cards/rooms/ path) — the lobby "clip" played
+   live from photos instead of a video file: opener per mode, each room's summary page +
+   3 photo pages + price card. Canary per building; copy (headlines, room labels, fixed
+   photos) lives in img/room-reel/<code>.json, price from Sanity. Rooms not in the file
+   (or no longer on the board) are left out. Rollback = drop the code from REEL_ON and
+   rebuild → the room cards come back. Timing must match room-reel.html. */
+const REEL_ON = new Set(['39-by-sansiri'])
+const reelTemplate = readFileSync(join(__dirname, 'room-reel.html'), 'utf8')
+const reelCopy = code => {
+  const f = join(__dirname, 'img', 'room-reel', `${code}.json`)
+  return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : null
+}
 // building wordmark + location line on the card (bottom-right). The logo is the
 // building's projectSite.logoOnDark in Sanity (the one place building logos live);
 // none there = the name in type, with a build warning so the gap gets seen.
@@ -785,6 +797,7 @@ for (const project of projects) {
   // Lives under /board-cards/ on purpose: the player's card-tap path and the
   // web-board guard below both key on that prefix.
   let roomModes = null
+  let reelSeconds = null
   if (roomCardsOn && roomCards.length) {
     roomCards.sort((x, y) => y._since.localeCompare(x._since))   // newest on the board first
     const site = await sanityFetch(`*[_type == "projectSite" && projectEn in ${JSON.stringify(unitProjectNames)} && defined(logoOnDark.asset)][0]{ "url": logoOnDark.asset->url }`)
@@ -797,8 +810,28 @@ for (const project of projects) {
     rcData.rev = createHash('sha1').update(JSON.stringify(rcData)).digest('hex').slice(0, 8)
     const rcDir = join(outDir, 'board-cards', 'rooms')
     mkdirSync(rcDir, { recursive: true })
-    writeFileSync(join(rcDir, 'index.html'), roomCardsTemplate.replace('</head>',
-      `<script>/* baked by build.mjs — rev ${rcData.rev} */\nwindow.__BOARD__ = ${JSON.stringify(rcData)};\n</script>\n</head>`), 'utf8')
+    const copy = REEL_ON.has(code) ? reelCopy(code) : null
+    const live = new Map(roomCards.map(u => [`${u.ref}|${u.mode}`, u]))
+    const reelUnits = (copy?.units ?? []).filter(c => live.has(`${c.ref}|${c.mode}`) && c.scenes?.length)
+      .map(c => ({ ref: c.ref, mode: c.mode, price: live.get(`${c.ref}|${c.mode}`).price, facts: c.facts, th: c.th, scenes: c.scenes }))
+    if (copy && reelUnits.length) {
+      const groups = ['rent', 'sale'].map(m => ({ mode: m, ...(copy.groups?.[m] ?? {}), units: reelUnits.filter(u => u.mode === m) }))
+        .filter(g => g.units.length)
+      const reelData = { project: title, logo, tap: true, groups }
+      reelData.rev = createHash('sha1').update(JSON.stringify(reelData)).digest('hex').slice(0, 8)
+      writeFileSync(join(rcDir, 'index.html'), reelTemplate.replace('</head>',
+        `<script>/* baked by build.mjs — rev ${reelData.rev} */\nwindow.__BOARD__ = ${JSON.stringify(reelData)};\n</script>\n</head>`), 'utf8')
+      // one full pass: opener 4.5 s per mode, 1.8 s black between modes and between rooms,
+      // per room 6 s summary + 4.2 s per photo page + 5 s price card
+      reelSeconds = groups.reduce((t, g, gi) => t + (gi ? 1.8 : 0) + 4.5 +
+        g.units.reduce((a, u, n) => a + (n ? 1.8 : 0) + 6 + 4.2 * (u.scenes.length - 1) + 5, 0), 0)
+      const missing = roomCards.filter(u => !reelUnits.some(r => r.ref === u.ref && r.mode === u.mode)).map(u => `${u.ref}/${u.mode}`)
+      console.log(`  room-reel: ${reelUnits.length} ห้อง · ${Math.round(reelSeconds)} วิ${missing.length ? ` · ไม่มีในไฟล์ reel (ไม่ออก): ${missing.join(' ')}` : ''}`)
+    } else {
+      if (REEL_ON.has(code)) console.warn(`  ⚠ room-reel: ${code} เปิด reel แต่ไม่มีไฟล์ img/room-reel/${code}.json หรือไม่มีห้องตรงกัน — ใช้การ์ดห้องแบบเดิม`)
+      writeFileSync(join(rcDir, 'index.html'), roomCardsTemplate.replace('</head>',
+        `<script>/* baked by build.mjs — rev ${rcData.rev} */\nwindow.__BOARD__ = ${JSON.stringify(rcData)};\n</script>\n</head>`), 'utf8')
+    }
     bakedBoardPaths.add('/board-cards/rooms/')
     // the popup behind a card = that mode's board offer, rooms from the board rows
     // some buildings (S39) only have per-bed board offers (…-rent-1bed) — borrow the
@@ -913,8 +946,8 @@ for (const project of projects) {
         category: first.category, ctaType: first.ctaType, ctaLabel: null, ctaType2: null, ctaLabel2: null,
         displayDuration: null, imageDurationOverride: null,
         // every card once per pass (15 s floor, same as the boards)
-        defaultDuration: Math.max(15, roomCards.length * ROOM_SECONDS),
-        defaultImageDuration: Math.max(15, roomCards.length * ROOM_SECONDS),
+        defaultDuration: reelSeconds ? Math.ceil(reelSeconds) : Math.max(15, roomCards.length * ROOM_SECONDS),
+        defaultImageDuration: reelSeconds ? Math.ceil(reelSeconds) : Math.max(15, roomCards.length * ROOM_SECONDS),
         adModes: roomModes, roomCards: true,
       }
     }
