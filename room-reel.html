@@ -31,31 +31,38 @@
   .end.on{opacity:1;visibility:visible;transition:opacity .9s,visibility 0s}
   .ebg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .end::after{content:"";position:absolute;inset:0;background:rgba(5,6,8,.45)}
-  .elg{position:absolute;z-index:1;top:calc(var(--H) * 1px - 1340px);left:50%;width:240px;margin-left:-120px}
+  .elg{position:absolute;z-index:1;top:calc(var(--H) * 1px - 1409px);left:50%;height:260px;width:auto;max-width:640px;object-fit:contain;transform:translateX(-50%)}
   .pl,.tx{position:absolute;inset:0;pointer-events:none}
   .pl div{position:absolute;border-radius:999px;background:var(--br);transition:opacity .6s linear}
   .pl div.o{background:rgba(5,6,8,.5);border:2px solid var(--br);box-sizing:border-box}
+  /* orange cards flip in/out like a playing card (owner 2026-12-19) */
+  .pl div.c{display:flex;align-items:center;justify-content:center;color:#fff;white-space:pre;line-height:1;backface-visibility:hidden;transform:perspective(900px) rotateX(-90deg);transition:transform .45s cubic-bezier(.4,0,.2,1),color .6s linear}
+  .pl div.c i{font-style:normal;display:inline-block;white-space:pre;line-height:1}
+  .pl div.c .u{font-size:44px;font-weight:500}
   .tx span{position:absolute;left:0;top:0;white-space:pre;line-height:1;transform-origin:0 0;transition:transform 1.4s cubic-bezier(.45,0,.2,1),color 1.4s linear,opacity .6s linear}
   /* page layouts — measured only, never shown */
   .ms{position:absolute;inset:0;visibility:hidden}
-  .ms i{font-style:normal;line-height:1}
+  .ms i{font-style:normal;line-height:1;display:inline-block;white-space:pre}
   .ms .hd{position:absolute;left:60px;right:60px;top:220px;text-align:center;font-weight:600;font-size:70px;line-height:1.18}
   .ms .tag{position:absolute;top:140px;left:0;right:0;text-align:center}
-  .ms .sum{position:absolute;left:60px;right:60px;top:calc(var(--H) * 1px - 709px);text-align:center}
-  .ms .sp{font-size:84px;font-weight:600;line-height:1.2}
-  .ms .sf{margin-top:18px;display:flex;justify-content:center;flex-wrap:wrap;gap:14px}
-  .ms .sth{margin-top:26px;font:500 38px 'IBM Plex Sans Thai',sans-serif}
+  .ms .sum{position:absolute;left:60px;right:60px;bottom:260px;text-align:center}
+  .ms .sf{display:flex;justify-content:center;flex-wrap:wrap;gap:18px}
+  .ms .sf b{width:380px;box-sizing:border-box;text-align:center;font-size:46px;font-weight:600;padding:18px 0}
+  .ms .sth{margin-top:30px;font:500 42px 'IBM Plex Sans Thai',sans-serif}
   .ms .chip{position:absolute;top:calc(var(--H) * 1px - 349px);left:0;right:0;text-align:center}
   .ms b{display:inline-block;padding:14px 32px;font-size:36px;font-weight:500;border-radius:999px;line-height:1.2}
   .ms b.o{font-size:32px;font-weight:400;padding:8px 26px}
   .ms .ein{position:absolute;left:0;right:0;top:0;height:calc(var(--H) * 1px - 300px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;padding:300px 60px 0;box-sizing:border-box}
-  .ms .pr{font-size:88px;font-weight:600;line-height:1.2}
+  .ms .pr{font-size:84px;font-weight:600;line-height:1.2}
+  .ms .pr b.q{font-size:84px;font-weight:600;padding:14px 52px;line-height:1.1;white-space:nowrap}
+  .ms .pr .u{font-size:44px;font-weight:500}
   .ms .fx{font-size:42px}
   .ms .fth{font:500 38px 'IBM Plex Sans Thai',sans-serif}
   .ms .tap{position:absolute;top:calc(var(--H) * 1px - 479px);left:60px;right:60px;text-align:center;font-size:42px;font-weight:600}
   .ms .tth{margin-top:14px;font:500 36px 'IBM Plex Sans Thai',sans-serif}
   .ms .arr{margin-top:16px;font-size:60px;color:var(--br)}
-  .ms .oq{font-size:110px;font-weight:600;line-height:1.1;color:#D9935F}
+  .ms .oq{font-size:96px;font-weight:600;line-height:1.1;color:#fff}
+  .ms .oq b.q{font-size:96px;font-weight:600;padding:14px 56px;line-height:1.1}
   .ms .oth{font:500 52px 'IBM Plex Sans Thai',sans-serif}
 </style>
 </head>
@@ -91,8 +98,9 @@ const sized = (u, w, h, extra) => !u ? '' : /cdn\.sanity\.io/.test(u)
 if (DATA.logo) { $('elg').src = DATA.logo; $('elg').hidden = false }
 
 /* timeline */
-const fmt = (u) => u.mode === 'sale' ? Number(u.price).toLocaleString('en-US') + ' THB'
-  : Number(u.price).toLocaleString('en-US') + ' THB / month'
+/* sale in millions, one decimal; rent per month · all lowercase on screen (brand) */
+const fmt = (u) => u.mode === 'sale' ? (Number(u.price) / 1e6).toFixed(1) + ' million baht'
+  : Number(u.price).toLocaleString('en-US') + ' baht / month'
 const S = []
 ;(DATA.groups || []).forEach((g, gi) => {
   if (!g.units || !g.units.length) return
@@ -109,16 +117,16 @@ const S = []
 const esc = c => c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : c
 const seg = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('th', { granularity: 'grapheme' }) : null
 const gr = t => seg ? [...seg.segment(t)].map(x => x.segment) : [...t]
-const w = t => gr(String(t || '')).map(c => `<i>${esc(c)}</i>`).join('')
+const w = t => gr(String(t || '').toLowerCase()).map(c => `<i>${esc(c)}</i>`).join('')
 const lines = t => String(t || '').split('|').map(l => `<div>${w(l)}</div>`).join('')
 function page(s) {
-  if (s.t === 'open') return `<div class="ein"><div class="oq">${w(s.q)}</div><div class="oth">${w(s.qth)}</div></div>`
-  if (s.t === 'end') return `<div class="ein"><div class="pr">${w(fmt(s.u))}</div><div class="fx">${w(s.u.facts.join(' | '))}</div><div class="fth">${w(s.u.th)}</div></div>`
-    + `<div class="tap"><div>${w('Interested? Tap the button below')}</div><div class="tth">${w('สนใจ ดูรูปและรายละเอียดทั้งหมด แตะปุ่มด้านล่าง')}</div><div class="arr">${w('↓')}</div></div>`
+  if (s.t === 'open') return `<div class="ein"><div class="oq"><b class="q">${w(s.q)}</b></div><div class="oth">${w(s.qth)}</div></div>`
+  if (s.t === 'end') { const p = fmt(s.u).split(' '); return `<div class="ein"><div class="pr"><b class="q">${w(p[0])}<span class="u">${w(' ' + p.slice(1).join(' '))}</span></b></div><div class="fx">${w(s.u.facts.join(' | '))}</div><div class="fth">${w(s.u.th)}</div></div>`
+    + `<div class="tap"><div class="tg">${w('Interested? Tap the button below')}</div><div class="tth">${w('สนใจ ดูรูปและรายละเอียดทั้งหมด แตะปุ่มด้านล่าง')}</div><div class="arr">${w('↓')}</div></div>` }
   if (s.t === 'black') return ''
   let h = `<div class="hd">${lines(s.head)}</div>`
   if (s.next) h += `<div class="tag"><b class="o">${w('Next unit · ห้องถัดไป')}</b></div>`
-  if (s.first) h += `<div class="sum"><div class="sp">${w(fmt(s.u))}</div><div class="sf">${s.u.facts.map(f => `<b>${w(f)}</b>`).join('')}</div><div class="sth">${w(s.u.th)}</div></div>`
+  if (s.first) h += `<div class="sum"><div class="sf">${s.u.facts.map(f => `<b>${w(f)}</b>`).join('')}</div><div class="sth">${w(s.u.th)}</div></div>`
   else if (s.chip) h += `<div class="chip"><b>${w(s.chip)}</b></div>`
   return h
 }
@@ -126,14 +134,15 @@ function measure(s) {
   ms.innerHTML = page(s)
   const base = st.getBoundingClientRect(), out = [], box = []
   ms.querySelectorAll('i').forEach(e => {
-    const c = e.textContent; if (c === ' ') return
+    const c = e.textContent; if (c === ' ' || e.closest('.chip,.sf,.pr')) return
     const r = e.getBoundingClientRect(), cs = getComputedStyle(e)
-    out.push({ c, g: e.closest('.hd,.oq') ? 'h' : 'o', x: (r.left - base.left) / SC, y: (r.top - base.top) / SC,
+    out.push({ c, q: !!e.closest('.oq'), g: e.closest('.hd,.oq,.tg') ? 'h' : 'o', x: (r.left - base.left) / SC, y: (r.top - base.top) / SC,
       fs: parseFloat(cs.fontSize), fw: cs.fontWeight, ff: cs.fontFamily, col: cs.color })
   })
   ms.querySelectorAll('b').forEach(e => {
-    const r = e.getBoundingClientRect()
-    box.push({ x: (r.left - base.left) / SC, y: (r.top - base.top) / SC, w: r.width / SC, h: r.height / SC, o: e.classList.contains('o') })
+    const r = e.getBoundingClientRect(), cs = getComputedStyle(e), c = !!e.closest('.chip,.sf,.pr,.oq')
+    box.push({ x: (r.left - base.left) / SC, y: (r.top - base.top) / SC, w: r.width / SC, h: r.height / SC, o: e.classList.contains('o'),
+      c, k: !!e.closest('.oq'), t: c ? e.innerHTML : '', fs: cs.fontSize, fw: cs.fontWeight, ff: cs.fontFamily })
   })
   ms.innerHTML = ''
   return { out, box }
@@ -160,15 +169,28 @@ function setText(s, glide) {
     el.style.color = p.col
     const k = p.fs / fs0
     el.style.transform = `translate(${p.x}px,${p.y}px)` + (k !== 1 ? ` scale(${k})` : '')
-    if (m === null) { el.offsetWidth; el.style.transition = ''; setTimeout(() => el.style.opacity = 1, glide ? 750 : 200) }
+    if (m === null) { el.offsetWidth; el.style.transition = ''; setTimeout(() => el.style.opacity = 1, p.q ? 950 : glide ? 750 : 200) }
     chars.push({ c: p.c, g: p.g, el, fs0 })
   })
   old.forEach((o, j) => { if (!used.has(j)) { o.el.style.opacity = 0; setTimeout(() => o.el.remove(), 650) } })
-  pills.forEach(d => { d.style.opacity = 0; setTimeout(() => d.remove(), 650) }); pills = []
+  pills.forEach(d => {
+    if (d.classList.contains('c')) { d.style.transform = 'perspective(900px) rotateX(90deg)'; setTimeout(() => d.remove(), 500) }
+    else { d.style.opacity = 0; setTimeout(() => d.remove(), 650) }
+  }); pills = []
+  let fi = 0
   box.forEach(b => {
-    const d = document.createElement('div'); if (b.o) d.className = 'o'
-    Object.assign(d.style, { left: b.x + 'px', top: b.y + 'px', width: b.w + 'px', height: b.h + 'px', opacity: 0 })
-    pl.appendChild(d); pills.push(d); setTimeout(() => d.style.opacity = 1, glide ? 900 : 300)
+    const d = document.createElement('div')
+    Object.assign(d.style, { left: b.x + 'px', top: b.y + 'px', width: b.w + 'px', height: b.h + 'px' })
+    pl.appendChild(d); pills.push(d)
+    if (b.c) {   // card: flips up with its text; the opener hands its letters to the glide afterwards
+      d.className = 'c'; d.innerHTML = b.t
+      Object.assign(d.style, { fontSize: b.fs, fontWeight: b.fw, fontFamily: b.ff })
+      setTimeout(() => d.style.transform = 'perspective(900px) rotateX(0deg)', 450 + 150 * fi++)
+      if (b.k) setTimeout(() => d.style.color = 'transparent', 950)
+      return
+    }
+    if (b.o) d.className = 'o'
+    d.style.opacity = 0; setTimeout(() => d.style.opacity = 1, glide ? 900 : 300)
   })
 }
 
