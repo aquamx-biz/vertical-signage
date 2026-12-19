@@ -28,8 +28,8 @@ The task table also lives in Sakchai's artifact "แผนยุบงานต�
 | Page aquamx (short tasks: Reply01, Post01, Post02.1) | 62dbca05-3a90-4b59-ab79-5ca5e7cbc8f4 | /aquamx.biz/ |
 | Scan — page aquamx, Scan01 only (Chrome profile "Scan", Facebook login The-ake Delon → page, Thai UI) | fe3e5eb2-f3d0-436e-8555-e9a49d146008 | /aquamx.biz/ |
 | The-ake Delon (personal, old) | c5238c64-ee4c-42ec-8984-a96a6df52ef0 | /akebangplad/ |
-| Aquamx Live (personal, new account opened 9 Dec 2026; Chrome profile "lovegood", Thai UI) — new deviceId after the 19 Dec 2026 restart | d790dd83-27a8-4e49-b3db-8ee558a48b51 | /lovegood.bra.1/ |
-| Aquamx Live — deviceId before the 19 Dec 2026 restart, do not use | 758cbf4f-b3ad-4961-b726-f377e30badc7 | — |
+| Aquamx Live (personal, new account opened 9 Dec 2026; Chrome profile "lovegood", Thai UI) — Chrome 1 (use first when both are connected) | d790dd83-27a8-4e49-b3db-8ee558a48b51 | /lovegood.bra.1/ |
+| Aquamx Live — Chrome 2, same account (either may be used; one per run, never both at once; check aqmx_lock in both before taking the account) | 758cbf4f-b3ad-4961-b726-f377e30badc7 | /lovegood.bra.1/ |
 | Aquamx Live (old, closed by Facebook 26 Nov 2026) — do not use | 6a92bf02-2f2f-4197-bd66-74d91b8a1415 | — |
 
 - Never switch Facebook profiles inside a Chrome; use the Chrome already logged in.
