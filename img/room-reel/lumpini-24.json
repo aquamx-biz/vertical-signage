@@ -1,0 +1,270 @@
+{
+ "_note": "Lobby room reel copy for The Lumpini 24 (19 Dec 2026). Photos = fixed set where one exists (fbInfographic fix-pNN), else the original. Price comes from Sanity at build time.",
+ "groups": {
+  "rent": {
+   "q": "Looking to rent?",
+   "qth": "หาห้องเช่าในตึกนี้อยู่ไหม"
+  },
+  "sale": {
+   "q": "Looking to buy?",
+   "qth": "หาซื้อห้องในตึกนี้อยู่ไหม"
+  }
+ },
+ "units": [
+  {
+   "ref": "L24-U394",
+   "mode": "rent",
+   "facts": [
+    "2 Bed",
+    "2 Bath",
+    "55 sqm",
+    "Floor 39"
+   ],
+   "th": "ให้เช่า 2 ห้องนอน ชั้น 39 วิวสวนเบญจกิตติ",
+   "scenes": [
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/1a93df384d5dd50e59fe68bb04aba4ca4c98dd6c-2224x1483.jpg",
+     "head": "Wake up to|Benjakitti Park views"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/bfa1c55d0be9d0700501ea08b3b945e62b563e7d-2224x1483.jpg",
+     "head": "A bright|main bedroom",
+     "chip": "Bedroom · ห้องนอน"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/64542cec60c5b08b2f925aed79466f7abdd70385-1483x2224.jpg",
+     "head": "A second bedroom|with a desk",
+     "chip": "Bedroom · ห้องนอน"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/992a7d0d7722280abbde7a31661efd25abd5350a-2224x1483.jpg",
+     "head": "Soak in|the bathtub",
+     "chip": "Bathroom · ห้องน้ำ"
+    }
+   ]
+  },
+  {
+   "ref": "L24-U404",
+   "mode": "rent",
+   "facts": [
+    "2 Bed",
+    "2 Bath",
+    "55 sqm",
+    "Floor 38"
+   ],
+   "th": "ให้เช่า 2 ห้องนอน ชั้น 38 วิวเมือง",
+   "scenes": [
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/f3ecd9b57b64fa2941b20a47cb545345d1081dd5-1479x1109.jpg",
+     "head": "High-floor 2-bed|with city sunset views"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/1b1f2b1f6fb1a8c113cfe88e53ad7366e017e399-1479x1109.jpg",
+     "head": "City views from|the bedroom",
+     "chip": "Bedroom · ห้องนอน"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/6a46e3baa2b34fb38fb517f2d2f3d1d9fbf2b984-1479x1109.jpg",
+     "head": "A second bedroom|to work from",
+     "chip": "Bedroom · ห้องนอน"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/9f56a5db3747e3074c1b57a0916498b7cc0e955a-1109x1479.jpg",
+     "head": "A sleek,|modern bathroom",
+     "chip": "Bathroom · ห้องน้ำ"
+    }
+   ]
+  },
+  {
+   "ref": "L24-U402",
+   "mode": "rent",
+   "facts": [
+    "1 Bed",
+    "1 Bath",
+    "39 sqm",
+    "Floor 18"
+   ],
+   "th": "ให้เช่า 1 ห้องนอน ชั้น 18 รับแดดเช้า",
+   "scenes": [
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/4cddab4da7a62d96dd89cdee6d6b87ca094b7345-1108x1477.jpg",
+     "head": "Bright 1-bed|with morning light"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/a58aa48a0b6176a6542590e4d538bcd468d5244a-1108x1477.jpg",
+     "head": "East-facing,|bright mornings",
+     "chip": "Bedroom · ห้องนอน"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/ddf634a92007c1b6e732dcf5ac84b3f4ae3fcebe-1108x1477.jpg",
+     "head": "A full kitchen,|ready to use",
+     "chip": "Kitchen · ห้องครัว"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/e0f94820951a46cdad4741b8c79b431bff08cfa7-1109x1477.jpg",
+     "head": "A modern|bathroom",
+     "chip": "Bathroom · ห้องน้ำ"
+    }
+   ]
+  },
+  {
+   "ref": "L24-U048",
+   "mode": "rent",
+   "facts": [
+    "1 Bed",
+    "1 Bath",
+    "29 sqm",
+    "Floor 30"
+   ],
+   "th": "ให้เช่า 1 ห้องนอน ชั้น 30 รีโนเวทใหม่",
+   "scenes": [
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/ec341a940a32403ec1788a2ce7e40d467629b6f8-1477x1108.jpg",
+     "head": "Renovated 1-bed|on the 30th floor"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/6f671557a33123d2c1195862206114df449e0f6d-1477x1108.jpg",
+     "head": "Newly renovated,|fully furnished",
+     "chip": "Bedroom · ห้องนอน"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/499c3f136c88521a2fd730369233161556a9f3c4-1477x1108.jpg",
+     "head": "Washer right|in the unit",
+     "chip": "Kitchen · ห้องครัว"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/97d0d6c17f99eae31e6312bde988f1abf593ebdd-1477x1108.jpg",
+     "head": "City views from|the 30th floor",
+     "chip": "View · วิว"
+    }
+   ]
+  },
+  {
+   "ref": "L24-U081",
+   "mode": "rent",
+   "facts": [
+    "1 Bed",
+    "1 Bath",
+    "32 sqm",
+    "Floor 10"
+   ],
+   "th": "ให้เช่า 1 ห้องนอน ชั้น 10 วิวเปิดโล่ง",
+   "scenes": [
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/513321a3df0802aca79852580c2a0c785821717b-1440x1920.jpg",
+     "head": "Breezy 1-bed|with an open city view"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/5c2d7a95671f737316a59ea90901f59bd204085a-1440x1920.jpg",
+     "head": "Curtains open|to the city",
+     "chip": "Bedroom · ห้องนอน"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/771903940fbff3435718e65536415c49954920a8-1440x1920.jpg",
+     "head": "A kitchen with|a 2-burner hob",
+     "chip": "Kitchen · ห้องครัว"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/c29978802e2943c8c214558eb9bb7b89afd12de2-1440x1920.jpg",
+     "head": "A clean,|modern bathroom",
+     "chip": "Bathroom · ห้องน้ำ"
+    }
+   ]
+  },
+  {
+   "ref": "L24-U390",
+   "mode": "rent",
+   "facts": [
+    "1 Bed",
+    "30 sqm",
+    "Fully furnished"
+   ],
+   "th": "ให้เช่า 1 ห้องนอน พร้อมเข้าอยู่",
+   "scenes": [
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/3aa8a7e2278cf1fa878ee4d02e60318a56b1e656-1108x1478.jpg",
+     "head": "Move-in ready|1-bed"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/10f29e8ef2b2fc8cfe882cff417231b238df4a93-1108x1478.jpg",
+     "head": "A warm,|wood-toned bedroom",
+     "chip": "Bedroom · ห้องนอน"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/823dc4b0f429356a0e326532511f4c4cecefbf8a-1446x1066.jpg",
+     "head": "Washer and fridge|in the kitchen",
+     "chip": "Kitchen · ห้องครัว"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/4441a29ce3f70a37f4c293107a20e1d231c78787-976x1331.jpg",
+     "head": "Step out to|your balcony",
+     "chip": "Balcony · ระเบียง"
+    }
+   ]
+  },
+  {
+   "ref": "L24-U394",
+   "mode": "sale",
+   "facts": [
+    "2 Bed",
+    "2 Bath",
+    "55 sqm",
+    "Floor 39"
+   ],
+   "th": "ขาย 2 ห้องนอน ชั้น 39 วิวสวนเบญจกิตติ",
+   "scenes": [
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/1a93df384d5dd50e59fe68bb04aba4ca4c98dd6c-2224x1483.jpg",
+     "head": "Wake up to|Benjakitti Park views"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/bfa1c55d0be9d0700501ea08b3b945e62b563e7d-2224x1483.jpg",
+     "head": "A bright|main bedroom",
+     "chip": "Bedroom · ห้องนอน"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/64542cec60c5b08b2f925aed79466f7abdd70385-1483x2224.jpg",
+     "head": "A second bedroom|with a desk",
+     "chip": "Bedroom · ห้องนอน"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/992a7d0d7722280abbde7a31661efd25abd5350a-2224x1483.jpg",
+     "head": "Soak in|the bathtub",
+     "chip": "Bathroom · ห้องน้ำ"
+    }
+   ]
+  },
+  {
+   "ref": "L24-U048",
+   "mode": "sale",
+   "facts": [
+    "1 Bed",
+    "1 Bath",
+    "29 sqm",
+    "Floor 30"
+   ],
+   "th": "ขาย 1 ห้องนอน ชั้น 30 รีโนเวทใหม่",
+   "scenes": [
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/ec341a940a32403ec1788a2ce7e40d467629b6f8-1477x1108.jpg",
+     "head": "Renovated 1-bed|on the 30th floor"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/6f671557a33123d2c1195862206114df449e0f6d-1477x1108.jpg",
+     "head": "Move-in ready,|fully furnished",
+     "chip": "Bedroom · ห้องนอน"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/499c3f136c88521a2fd730369233161556a9f3c4-1477x1108.jpg",
+     "head": "Washer right|in the unit",
+     "chip": "Kitchen · ห้องครัว"
+    },
+    {
+     "photo": "https://cdn.sanity.io/images/awjj9g8u/production/97d0d6c17f99eae31e6312bde988f1abf593ebdd-1477x1108.jpg",
+     "head": "City views from|the 30th floor",
+     "chip": "View · วิว"
+    }
+   ]
+  }
+ ]
+}
