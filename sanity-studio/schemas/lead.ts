@@ -19,6 +19,32 @@ const SEEKER_STATIONS = [
   'ARL Ratchaprarop', 'ARL Makkasan', 'ARL Ramkhamhaeng', 'ARL Hua Mak',
 ]
 
+
+/**
+ * Required fields for leads (Sakchai 20 Dec 2026: "แก้เลย").
+ * They apply only to leads created from 21 Dec 2026, Bangkok time, so older leads
+ * and the bots that update them are not blocked. Studio refuses to publish a lead
+ * that breaks them; tasks that write through the API must run the same check
+ * (Bot Rules › "Lead required fields") before they publish.
+ */
+const RULES_FROM = '2026-12-20T17:00:00Z' // 21 Dec 2026 00:00 Bangkok
+const isNewLead = (d: any) => !d?._createdAt || d._createdAt >= RULES_FROM
+const isFb      = (d: any) => d?.source === 'facebook'
+const isSeeker  = (d: any) => (d?.leadType ?? 'findCondo') === 'findCondo'
+const isLister  = (d: any) => d?.leadType === 'listProperty'
+const fbSeeker  = (d: any) => isFb(d) && isSeeker(d)
+const fbLister  = (d: any) => isFb(d) && isLister(d)
+const isEmpty   = (v: any) => v === undefined || v === null || v === '' || (Array.isArray(v) && v.length === 0)
+const saidNotStated = (d: any, key: string) => (d?.notStated ?? []).includes(key)
+/** Required when `when(doc)` is true, unless the "Not stated in the post" box for `key` is ticked. */
+const need = (when: (d: any) => boolean, key?: string, msg = 'Required for this lead') =>
+  (Rule: any) => Rule.custom((v: any, ctx: any) => {
+    const d = ctx.document
+    if (!isNewLead(d) || !when(d)) return true
+    if (key && saidNotStated(d, key)) return true
+    return isEmpty(v) ? msg : true
+  })
+
 /**
  * Lead — someone who came to US (kiosk, web, LINE OA) wanting one thing.
  *
@@ -66,7 +92,17 @@ export default defineType({
         layout: 'radio',
       },
       initialValue: 'new',
-      validation:   Rule => Rule.required(),
+      description: 'Contacted = we sent them something (it must be in the Bot & Team Log). Qualified = passes our check AND matched to a unit we offered. Won = deal closed. Lost = closed without a deal (pick the reason).',
+      validation:   Rule => Rule.required().custom((v: any, ctx: any) => {
+        const d: any = ctx.document
+        if (!isNewLead(d) || !(isSeeker(d) || isLister(d))) return true
+        const sent = (d?.aiReplies ?? []).some((r: any) => r?.kind === 'reply' && !isEmpty(r?.finalText))
+        if (['contacted', 'qualified', 'won'].includes(v) && !sent)
+          return 'Contacted / Qualified / Won need the message we sent in Bot & Team Log (kind: Team reply)'
+        if (v === 'qualified' && isSeeker(d) && !(d?.qualification === 'qualified' && d?.matchResult === 'matched' && !isEmpty(d?.unitsOffered)))
+          return 'Qualified = Qualification "Qualified" + Match "Matched" + at least one unit offered'
+        return true
+      }),
     }),
 
     defineField({
@@ -104,6 +140,7 @@ export default defineType({
         layout: 'radio',
       },
       hidden: ({ document }: any) => !['findCondo', 'listProperty'].includes(document?.leadType ?? 'findCondo'),
+      validation: need((d) => isFb(d) && (isSeeker(d) || isLister(d))),
     }),
 
     defineField({
@@ -126,6 +163,162 @@ export default defineType({
       initialValue: 'kiosk',
     }),
 
+
+    // ── How we got this lead, and whether it is worth working (Sakchai 20 Dec 2026) ──
+
+    defineField({
+      group:       'overview',
+      name:        'foundVia',
+      title:       'Found via',
+      type:        'string',
+      description: 'How WE found this lead — so a group is judged on what our scans find, not on links Sakchai sent.',
+      options: { list: [
+        { title: 'Group scan',                         value: 'groupScan' },
+        { title: 'Link sent by Sakchai',               value: 'sakchaiLink' },
+        { title: 'Facebook search',                    value: 'fbSearch' },
+        { title: 'Came to us (LINE / page / kiosk / web)', value: 'inbound' },
+        { title: 'Other',                              value: 'other' },
+      ], layout: 'radio' },
+      validation: need(isFb),
+    }),
+
+    defineField({
+      group:       'overview',
+      name:        'sourceGroup',
+      title:       'Source group',
+      type:        'reference',
+      to:          [{ type: 'demandSource' }],
+      description: 'The Facebook group (Marketing Channel) the post is in — used to count leads per group.',
+      hidden:      ({ document }: any) => !document?.sourceGroup && !isFb(document),
+      validation:  need((d) => isFb(d) && String(d?.sourceUrl ?? '').includes('/groups/')),
+    }),
+
+    defineField({
+      group:       'overview',
+      name:        'notStated',
+      title:       'Not stated in the post',
+      type:        'array',
+      of:          [{ type: 'string' }],
+      description: 'Tick what the post really does not say, so a required field may stay empty. Never tick to skip reading the post.',
+      options: { list: [
+        { title: 'Budget',                    value: 'budget' },
+        { title: 'Lease term',                value: 'lease' },
+        { title: 'Bedrooms',                  value: 'bedrooms' },
+        { title: 'Area / station / building', value: 'area' },
+        { title: 'Post date',                 value: 'postedAt' },
+      ], layout: 'grid' },
+      hidden: ({ document }: any) => !isFb(document),
+    }),
+
+    defineField({
+      group:       'overview',
+      name:        'qualification',
+      title:       'Qualification',
+      type:        'string',
+      description: 'Find a condo. Qualified = rent 15,000+ THB a month (or a purchase), a real seeker in Bangkok, enough to match (at least area and bedrooms). Lease length does NOT decide it — that is checked in Match.',
+      options: { list: [
+        { title: 'Qualified',     value: 'qualified' },
+        { title: 'Not qualified', value: 'notQualified' },
+      ], layout: 'radio' },
+      hidden:     ({ document }: any) => !isSeeker(document),
+      validation: need(fbSeeker),
+    }),
+
+    defineField({
+      group:   'overview',
+      name:    'notQualifiedReason',
+      title:   'Not qualified because',
+      type:    'string',
+      options: { list: [
+        { title: 'Rent under 15,000 THB',        value: 'underBudget' },
+        { title: 'Not a seeker (listing / ad)',  value: 'notSeeker' },
+        { title: 'Outside Bangkok',              value: 'outsideBangkok' },
+        { title: 'Daily / weekly stay',          value: 'dailyWeekly' },
+        { title: 'Too little to match on',      value: 'tooLittleInfo' },
+      ] },
+      hidden:     ({ document }: any) => document?.qualification !== 'notQualified',
+      validation: need((d) => fbSeeker(d) && d?.qualification === 'notQualified'),
+    }),
+
+    defineField({
+      group:       'overview',
+      name:        'matchResult',
+      title:       'Match with our stock',
+      type:        'string',
+      description: 'Qualified leads only. Matched = at least one unit fits area, size, budget AND lease length (units whose owner accepts a short lease count — see the unit\'s short-lease answer).',
+      options: { list: [
+        { title: 'Matched',  value: 'matched' },
+        { title: 'No match', value: 'noMatch' },
+      ], layout: 'radio' },
+      hidden:     ({ document }: any) => document?.qualification !== 'qualified',
+      validation: need((d) => fbSeeker(d) && d?.qualification === 'qualified'),
+    }),
+
+    defineField({
+      group:       'overview',
+      name:        'noMatchReason',
+      title:       'No match because',
+      type:        'string',
+      description: 'Tells us what stock to look for next.',
+      options: { list: [
+        { title: 'No unit in that area',                       value: 'noUnitInArea' },
+        { title: 'Our units there are too small',              value: 'tooSmall' },
+        { title: 'Our units there cost more than the budget',  value: 'overBudget' },
+        { title: 'Owners do not accept this lease length',     value: 'leaseTooShort' },
+        { title: 'Pets not allowed in our units',              value: 'pets' },
+        { title: 'Agent poster — we only have agent units there', value: 'agentUnitsOnly' },
+      ] },
+      hidden:     ({ document }: any) => document?.matchResult !== 'noMatch',
+      validation: need((d) => fbSeeker(d) && d?.matchResult === 'noMatch'),
+    }),
+
+    defineField({
+      group:       'overview',
+      name:        'unitsOffered',
+      title:       'Units offered',
+      type:        'array',
+      of:          [{ type: 'reference', to: [{ type: 'unitProfile' }] }],
+      description: 'Every unit we sent this person.',
+      hidden:      ({ document }: any) => !isSeeker(document),
+      validation:  need((d) => fbSeeker(d) && d?.matchResult === 'matched' && ['contacted', 'qualified', 'won'].includes(d?.status)),
+    }),
+
+    defineField({
+      group:   'overview',
+      name:    'lostReason',
+      title:   'Lost because',
+      type:    'string',
+      options: { list: [
+        { title: 'Not qualified',            value: 'notQualified' },
+        { title: 'No match in our stock',    value: 'noMatch' },
+        { title: 'No reply',                 value: 'noReply' },
+        { title: 'Took a unit elsewhere',    value: 'foundElsewhere' },
+        { title: 'Changed plans',            value: 'changedPlans' },
+        { title: 'Other (see notes)',        value: 'other' },
+      ] },
+      hidden:     ({ document }: any) => document?.status !== 'lost',
+      validation: need((d) => (isSeeker(d) || isLister(d)) && d?.status === 'lost'),
+    }),
+
+    defineField({
+      group:       'overview',
+      name:        'wonUnit',
+      title:       'Deal: unit',
+      type:        'reference',
+      to:          [{ type: 'unitProfile' }],
+      hidden:      ({ document }: any) => document?.status !== 'won',
+      validation:  need((d) => isSeeker(d) && d?.status === 'won'),
+    }),
+
+    defineField({
+      group:       'overview',
+      name:        'wonCommissionTHB',
+      title:       'Deal: commission (THB)',
+      type:        'number',
+      hidden:      ({ document }: any) => document?.status !== 'won',
+      validation:  need((d) => (isSeeker(d) || isLister(d)) && d?.status === 'won'),
+    }),
+
     defineField({
       group:       'overview',
       name:        'sourceUrl',
@@ -133,6 +326,7 @@ export default defineType({
       type:        'url',
       description: 'The post this lead came from (e.g. a "looking for a condo" post in a Facebook group) — to go back to the thread and see whether they answered.',
       hidden:      ({ document }: any) => !document?.sourceUrl && document?.source !== 'facebook',
+      validation:  need(isFb),
     }),
 
     defineField({
@@ -193,6 +387,11 @@ export default defineType({
       title:    'Bot & Team Log',
       type:     'array',
       readOnly: true,
+      validation: (Rule: any) => Rule.custom((v: any, ctx: any) => {
+        if (!isNewLead(ctx.document)) return true
+        const bad = (v ?? []).filter((r: any) => r?.kind === 'reply' && (isEmpty(r?.channel) || isEmpty(r?.finalText) || isEmpty(r?.at)))
+        return bad.length ? `${bad.length} team repl${bad.length > 1 ? 'ies' : 'y'} missing channel, text or time` : true
+      }),
       description: 'Every reply the AI drafted and what the team did with it, every "talk to a person" handoff, and the team\'s notes of what they talked about with this customer (📝 in the LINE group). Read to decide when a topic is safe to auto-send.',
       of: [{
         type: 'object',
@@ -265,15 +464,22 @@ export default defineType({
 
     defineField({ group: 'request', name: 'bedrooms', title: 'Bedrooms', type: 'string',
       options: { list: ['Studio', '1', '2', '3', '4+'] },
+      validation: need(fbSeeker, 'bedrooms'),
       hidden: ({ document }: any) => (document?.leadType ?? 'findCondo') !== 'findCondo' }),
     defineField({ group: 'request', name: 'areaWanted', title: 'Area / Station', type: 'string',
-      description: 'As the person said it, e.g. "ทองหล่อ", "near Asok".',
+      description: 'As the person said it, e.g. "ทองหล่อ", "near Asok". Required (for Facebook seekers) unless Stations wanted or Buildings Wanted is filled.',
+      validation: (Rule: any) => Rule.custom((v: any, ctx: any) => {
+        const d: any = ctx.document
+        if (!isNewLead(d) || !fbSeeker(d) || saidNotStated(d, 'area')) return true
+        return isEmpty(v) && isEmpty(d?.stationsWanted) && isEmpty(d?.buildingsWanted) ? 'Fill Area, Stations or Buildings — or tick "Not stated in the post"' : true
+      }),
       hidden: ({ document }: any) => (document?.leadType ?? 'findCondo') !== 'findCondo' }),
     defineField({ group: 'request', name: 'moveIn', title: 'Move-in', type: 'string',
       description: 'As the person said it, e.g. "ต้นเดือนหน้า".',
       hidden: ({ document }: any) => (document?.leadType ?? 'findCondo') !== 'findCondo' }),
     defineField({ group: 'request', name: 'leaseTermMonths', title: 'Lease term (months)', type: 'string',
       description: 'Number of months, or a range as stated, e.g. "3", "6-12", "12+".',
+      validation: need((d) => fbSeeker(d) && d?.interestType !== 'sale', 'lease'),
       hidden: ({ document }: any) => (document?.leadType ?? 'findCondo') !== 'findCondo' }),
     defineField({ group: 'request', name: 'specialNeeds', title: 'Special needs', type: 'array', of: [{ type: 'string' }],
       options: { layout: 'tags' },
@@ -292,17 +498,21 @@ export default defineType({
       hidden: ({ document }: any) => (document?.leadType ?? 'findCondo') !== 'findCondo' }),
     defineField({ group: 'request', name: 'budgetMax', title: 'Budget to (THB)', type: 'number',
       description: 'Upper end of the range, or the single figure stated. Per month for rent, total for a purchase.',
+      validation: need(fbSeeker, 'budget'),
       hidden: ({ document }: any) => (document?.leadType ?? 'findCondo') !== 'findCondo' }),
     defineField({ group: 'request', name: 'projectsNotListed', title: 'Projects named, not in our list', type: 'array', of: [{ type: 'string' }],
       options: { layout: 'tags' },
       description: 'Project names the person mentioned that have no Project Site yet — counted to decide which projects to add.',
-      hidden: ({ document }: any) => (document?.leadType ?? 'findCondo') !== 'findCondo' }),
+      hidden: ({ document }: any) => !['findCondo', 'listProperty'].includes(document?.leadType ?? 'findCondo') }),
     defineField({ group: 'request', name: 'posterRole', title: 'Posted by', type: 'string',
       options: { list: [
         { title: 'The person looking (direct)', value: 'direct' },
         { title: 'An agent for a client',      value: 'agent' },
+        { title: 'Not clear from the post',    value: 'unknown' },
       ], layout: 'radio' },
-      hidden: ({ document }: any) => (document?.leadType ?? 'findCondo') !== 'findCondo' }),
+      description: 'Find a condo: the seeker or an agent. List a property: direct = the OWNER; agent = anyone else.',
+      validation: need((d) => fbSeeker(d) || fbLister(d)),
+      hidden: ({ document }: any) => !['findCondo', 'listProperty'].includes(document?.leadType ?? 'findCondo') }),
     defineField({ group: 'request', name: 'postLanguage', title: 'Post language', type: 'string',
       options: { list: [
         { title: 'Thai',    value: 'th' },
@@ -313,10 +523,16 @@ export default defineType({
       hidden: ({ document }: any) => (document?.leadType ?? 'findCondo') !== 'findCondo' }),
     defineField({ group: 'request', name: 'postedAt', title: 'Posted at', type: 'datetime',
       description: 'When the person posted (from the post), not when we found it.',
+      validation: need(isFb, 'postedAt'),
       hidden: ({ document }: any) => !document?.sourceUrl && document?.source !== 'facebook' }),
 
     defineField({ group: 'request', name: 'listingProject', title: 'Project', type: 'reference', to: [{ type: 'projectSite' }],
-      description: 'List a property: the building the unit is in. Leasing: the Project Site the juristic person filled in from the LINE form.',
+      description: 'List a property: the building the unit is in. Leasing: the Project Site the juristic person filled in from the LINE form. A building not in our list goes in "Projects named, not in our list" instead.',
+      validation: (Rule: any) => Rule.custom((v: any, ctx: any) => {
+        const d: any = ctx.document
+        if (!isNewLead(d) || !fbLister(d)) return true
+        return isEmpty(v) && isEmpty(d?.projectsNotListed) ? 'Pick the Project, or write the building in "Projects named, not in our list"' : true
+      }),
       hidden: ({ document }: any) => !['listProperty', 'leasing'].includes(document?.leadType) }),
     defineField({ group: 'request', name: 'leasingNo', title: 'Leasing No. · เลขที่เรื่อง', type: 'string', readOnly: true,
       description: 'LS-yymm-nnn — issued by the bot when the juristic person taps "สนใจ"; printed on every card about this request.',
@@ -325,8 +541,10 @@ export default defineType({
       description: 'e.g. "2 bedrooms", "Studio 28 sqm".',
       hidden: ({ document }: any) => document?.leadType !== 'listProperty' }),
     defineField({ group: 'request', name: 'askingRent', title: 'Asking Rent (THB / month)', type: 'number',
+      validation: need((d) => fbLister(d) && d?.interestType !== 'sale'),
       hidden: ({ document }: any) => document?.leadType !== 'listProperty' || document?.interestType === 'sale' }),
     defineField({ group: 'request', name: 'askingPrice', title: 'Asking Price (THB)', type: 'number',
+      validation: need((d) => fbLister(d) && d?.interestType !== 'rent'),
       hidden: ({ document }: any) => document?.leadType !== 'listProperty' || document?.interestType === 'rent' }),
     defineField({ group: 'request', name: 'listingPlan', title: 'Plan Offered', type: 'string',
       description: 'What we offer this lister (owner or agent). Full Service: we act as agent, commission on close. Owner Direct: listing only, they pay the listing fee and take the leads. The outreach link (#unit code) signs them up on this plan.',
