@@ -81,6 +81,25 @@ export default defineType({
         preview: { select: { m: 'months', r: 'rentTHB' }, prepare: ({ m, r }) => ({ title: `${m} months · ฿${(r ?? 0).toLocaleString()}/month` }) },
       }],
     }),
+    // Owner's conditions about who may rent (Sakchai 28 Dec 2026). Fill these whenever the owner states one, in the post or in chat,
+    // so the next seeker who asks is not sent back to the owner. Unknown / empty = not stated: the unit still counts as a match.
+    defineField({ name: 'companyLeasePolicy', title: 'Owner accepts a company lease', type: 'string', initialValue: 'unknown',
+      hidden: ({ document }) => document?.intent === 'sale',
+      options: { list: [{ title: 'Yes', value: 'yes' }, { title: 'No (individuals only)', value: 'no' }, { title: 'Unknown (not stated)', value: 'unknown' }], layout: 'radio', direction: 'horizontal' } }),
+    defineField({ name: 'maxOccupants', title: 'Most occupants the owner accepts', type: 'number',
+      hidden: ({ document }) => document?.intent === 'sale',
+      description: 'From the owner. Leave empty when unknown.', validation: R => R.min(1).max(20).integer() }),
+    defineField({ name: 'visaPolicy', title: 'Visa / work permit the owner requires', type: 'string', initialValue: 'unknown',
+      hidden: ({ document }) => document?.intent === 'sale',
+      options: { list: [{ title: 'Work permit required', value: 'workPermit' }, { title: 'No requirement', value: 'none' }, { title: 'Unknown (not stated)', value: 'unknown' }], layout: 'radio', direction: 'horizontal' } }),
+    defineField({ name: 'visaNote', title: 'Visa / work permit note', type: 'string',
+      hidden: ({ document }) => document?.intent === 'sale',
+      description: 'e.g. "no DTV visa" + where the owner said it' }),
+    // Free text on purpose: what the owner said about tenants that is not one of the fields above, nationality included.
+    // Never used to match or filter units and never repeated to seekers (Bot Rules: no nationality or religion restrictions).
+    defineField({ name: 'ownerTenantNote', title: 'Other tenant conditions the owner stated', type: 'text', rows: 2,
+      hidden: ({ document }) => document?.intent === 'sale',
+      description: 'In the owner\'s own words, with the date and where they said it. Internal only: not used for matching, never passed on to seekers.' }),
     // The /condo search asks "When" (move-in month): a unit shows when this date is on or before the end of that month. Empty = available now.
     defineField({ name: 'availableFrom', title: 'Available from', type: 'date',
       description: 'The date the unit can be moved into (rent) or handed over (sale). Leave empty when it is available now.' }),
