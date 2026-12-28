@@ -154,7 +154,7 @@ export default defineType({
         defineField({ name: 'maxUnits', title: 'Max units per answer', type: 'number', initialValue: 3,
           validation: Rule => Rule.min(1).max(5) }),
         defineField({ name: 'handoffTh', title: 'When the AI cannot answer — Thai', type: 'string',
-          initialValue: 'เดี๋ยวทีมงานติดต่อกลับในแชตนี้นะคะ' }),
+          initialValue: 'เดี๋ยวทีมงานติดต่อกลับในแชตนี้นะครับ' }),
         defineField({ name: 'handoffEn', title: 'When the AI cannot answer — English', type: 'string',
           initialValue: 'Our team will reply to you right here.' }),
         defineField({ name: 'faq', title: 'FAQ — answer exactly like this', type: 'array',
