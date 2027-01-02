@@ -66,6 +66,8 @@ export default defineType({
     defineField({ name: 'minLeaseMonths', title: 'Shortest lease accepted (months)', type: 'number',
       hidden: ({ document }) => document?.intent === 'sale',
       description: 'From the owner. Leave empty when unknown.', validation: R => R.min(1).max(12).integer() }),
+    defineField({ name: 'viewingNoticeDays', title: 'Viewing notice (days ahead)', type: 'number',
+      description: 'From the owner. Leave empty when unknown.', validation: R => R.min(0).max(30).integer() }),
     defineField({
       name: 'shortLeaseRates', title: 'Rent for shorter leases', type: 'array',
       hidden: ({ document }) => document?.intent === 'sale',

@@ -418,6 +418,7 @@ export default defineType({
             { title: 'aquamx page',      value: 'page'     },
             { title: 'Personal profile', value: 'personal' },
             { title: 'LINE OA',          value: 'lineOa'   },
+            { title: 'LINE Live',        value: 'lineLive' },
           ] } }),
           defineField({ name: 'replyUrl', title: 'Link to our reply', type: 'url',
             description: 'Permalink of our comment, when there is one. DMs have none.' }),
